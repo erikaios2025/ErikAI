@@ -3,291 +3,92 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ErikAI Universe OS – PWA Launcher (128 modulov)</title>
+  <title>ErikAI OS – Stiahnutie manifestov (128 modulov)</title>
   <meta name="theme-color" content="#00cc66">
   <link rel="manifest" href="manifest.json">
   <style>
     body { font-family: system-ui, sans-serif; background: #000000; color: #e6edf3; margin: 0; padding: 20px; }
-    .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #1f2923; padding-bottom: 15px; }
-    .brand-sub { color: #00cc66; font-size: 0.9em; font-weight: 600; }
-    input { padding: 10px 14px; border-radius: 8px; border: 1px solid #1f3a2b; background: #0b120e; color: #e6edf3; min-width: 260px; }
-    .count { background: #00cc66; color: #000000; padding: 6px 12px; border-radius: 999px; font-weight: bold; font-size: 0.9em; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-    .item { background: #0a0f0c; border: 1px solid #193023; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-    .num { color: #00cc66; font-size: 0.8em; font-weight: bold; }
-    .title { font-weight: bold; font-size: 1em; }
-    .file { color: #8b949e; font-size: 0.85em; word-break: break-all; }
-    .actions { display: flex; gap: 8px; }
-    button { flex: 1; padding: 8px 10px; border: none; border-radius: 7px; cursor: pointer; font-weight: 700; font-size: 0.85em; }
-    .btn-pwa { background: #00cc66; color: #000000; }
-    .btn-open { background: #16221b; color: #e6edf3; border: 1px solid #264232; }
-    .btn-home { background: #111a15; color: #00cc66; border: 1px solid #00cc66; padding: 8px 14px; flex: 0 0 auto; }
-    #output-panel { display: none; background: #081810; border: 1px solid #00cc66; padding: 16px; border-radius: 10px; margin-bottom: 20px; }
-    pre { background: #000000; border: 1px solid #193023; padding: 12px; border-radius: 8px; overflow-x: auto; color: #a7f3d0; font-size: 0.85em; }
+    .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #1f2923; padding-bottom: 14px; }
+    .sub { color: #00cc66; font-weight: 600; font-size: 0.9em; }
+    input { padding: 10px 14px; border-radius: 8px; border: 1px solid #1f3a2b; background: #0b120e; color: #e6edf3; min-width: 250px; }
+    .buttons-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+    .mod-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #0b140f; color: #e6edf3; border: 1px solid #00cc66;
+      padding: 10px 12px; border-radius: 8px; cursor: pointer; text-align: left; font-weight: 600; font-size: 0.9em;
+    }
+    .mod-btn:hover { background: #00cc66; color: #000000; }
+    .mod-num { opacity: 0.8; font-size: 0.85em; }
+    #msg { color: #00cc66; margin-bottom: 14px; font-size: 0.9em; }
   </style>
 </head>
 <body>
 
-  <div id="output-panel">
-    <div id="panel-info" style="margin-bottom: 10px;"></div>
-    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-      <button id="download-manifest-btn" class="btn-pwa" style="flex: 0 0 auto;">⬇ Stiahnuť .webmanifest</button>
-      <button id="copy-link-btn" class="btn-open" style="flex: 0 0 auto;">📋 Kopírovať &lt;link rel="manifest"&gt;</button>
-      <button id="launch-mod-btn" class="btn-open" style="flex: 0 0 auto;">▶ Otvoriť modul</button>
-    </div>
-    <div style="font-size: 0.85em; color: #9ba39e; margin-bottom: 4px;">Riadok do &lt;head&gt; v súbore modulu:</div>
-    <pre id="head-snippet"></pre>
-    <div style="font-size: 0.85em; color: #9ba39e; margin-bottom: 4px;">Obsah manifest súboru:</div>
-    <pre id="manifest-preview"></pre>
-  </div>
-
-  <div class="top-bar">
+  <div class="top">
     <div>
-      <div class="brand-sub">ERIKAI UNIVERSE OS • OFFLINE PLATFORMA AI</div>
-      <h1 style="margin: 2px 0 0 0;">Vytvorenie PWA z modulov (128 ks)</h1>
-      <small style="color: #9ba39e;">Vyber modul – stiahne sa reálny manifest súbor na nahratie ku modulu.</small>
+      <div class="sub">ERIKAI UNIVERSE OS • WEBMANIFEST.JSON (128 MODULOV)</div>
+      <h1 style="margin: 2px 0 0 0;">Samostatné tlačidlá na stiahnutie manifestov</h1>
     </div>
-    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-      <button class="btn-home" onclick="location.href='index.html'">⬅ Hlavný ErikAI OS (index.html)</button>
-      <input type="search" id="search" placeholder="Hľadať podľa čísla, názvu alebo .html...">
-      <span class="count" id="counter">128 / 128 súborov</span>
-    </div>
+    <input type="search" id="filter" placeholder="Filtrovať (číslo, názov, .html)...">
   </div>
 
-  <div class="grid" id="grid"></div>
+  <div id="msg">Načítavam webmanifest.json...</div>
+  <div class="buttons-list" id="buttons-list"></div>
 
 <script>
-const BASE_ICONS = [
-  { src: "ErikAI_192x192.png", sizes: "192x192", type: "image/png" },
-  { src: "ErikAI_512x512.png", sizes: "512x512", type: "image/png" }
-];
+let allModules = [];
 
-const HTML_MODULES = [
-  { num: 1, file: "realnastavenie.html", label: "⚙️ Návod nastavenie" },
-  { num: 2, file: "pocasie.html", label: "🌞 ErikAI Počasie" },
-  { num: 3, file: "kalendar.html", label: "📑 ErikAI Kalendár" },
-  { num: 4, file: "hodiny.html", label: "⏱️ ErikAI Hodiny a stopky" },
-  { num: 5, file: "budik.html", label: "⏰ ErikAI Budík" },
-  { num: 6, file: "erikai-chat.html", label: "🤖 Webová verzia ErikAI Chat" },
-  { num: 7, file: "weberikai.html", label: "🤖 Otvor aplikáciu (Android)" },
-  { num: 8, file: "kalkulacku.html", label: "🧮 Kalkulačka Pro" },
-  { num: 9, file: "poznamky.html", label: "📝 Poznámky" },
-  { num: 10, file: "zaznam_nahravok.html", label: "🔊 Záznam Nahrávok" },
-  { num: 11, file: "fotak.html", label: "📸 Kamera & Video" },
-  { num: 12, file: "skener.html", label: "📹 QR Skener" },
-  { num: 13, file: "kompas.html", label: "🧭 Kompas" },
-  { num: 14, file: "kontakt_hovor.html", label: "☎️ Kontakty & Hovory" },
-  { num: 15, file: "mail.html", label: "📨 E-mail" },
-  { num: 16, file: "sms.html", label: "🪪 SMS" },
-  { num: 17, file: "galeria.html", label: "🪟 Galéria" },
-  { num: 18, file: "mapy.html", label: "🗺️ Mapy" },
-  { num: 19, file: "spravca_subor.html", label: "🗂️ Správca Súborov" },
-  { num: 20, file: "dokumenty.html", label: "📃 Dokumenty" },
-  { num: 21, file: "pdfsk.html", label: "📕 PDF Editor" },
-  { num: 22, file: "tabulky.html", label: "📊 Tabuľky" },
-  { num: 23, file: "prezentacie.html", label: "📖 Prezentácie" },
-  { num: 24, file: "speedmeter.html", label: "🚄 Speedmeter" },
-  { num: 25, file: "radio.html", label: "📻 Rádio" },
-  { num: 26, file: "video_editor.html", label: "🎞️ Editor videa" },
-  { num: 27, file: "qr.html", label: "📹 QR generátor" },
-  { num: 28, file: "kreslenie.html", label: "📝 Kreslenie" },
-  { num: 29, file: "translate.html", label: "🌐 Prekladač" },
-  { num: 30, file: "erikvv.html", label: "📺 ErikAI TV" },
-  { num: 31, file: "spravy.html", label: "📺 Správy a noviny" },
-  { num: 32, file: "nudzove.html", label: "🗂️ Núdzové info" },
-  { num: 33, file: "support.html", label: "🗂️ Podpora" },
-  { num: 34, file: "erikaicorelang.html", label: "🌐 CoreLang" },
-  { num: 35, file: "create_pwa.html", label: "🌐 Tvorba PWA" },
-  { num: 36, file: "hra.html", label: "💻 Piškorky" },
-  { num: 37, file: "sachy.html", label: "💻 Šachy" },
-  { num: 38, file: "dama.html", label: "💻 Dáma" },
-  { num: 39, file: "ludo.html", label: "⚔️ Ultra Arena" },
-  { num: 40, file: "minicoc.html", label: "🥊 MINI COC" },
-  { num: 41, file: "coc.html", label: "🥊 BIG COC" },
-  { num: 42, file: "reakciahra.html", label: "⚡ ErikAI Reakcia hra" },
-  { num: 43, file: "writesped.html", label: "⌨️ ErikAI Writespeed" },
-  { num: 44, file: "taprace.html", label: "🏎️ ErikAI Tap Race" },
-  { num: 45, file: "memorymatch.html", label: "🎴 ErikAI Memory Match" },
-  { num: 46, file: "nastroje.html", label: "👀 Pomocné nástroje" },
-  { num: 47, file: "generator_hesla_mena.html", label: "👤 Generátor hesiel" },
-  { num: 48, file: "ukazka.html", label: "👀 Ukážka" },
-  { num: 49, file: "generator_obrazkov.html", label: "🫂 Obrazomix" },
-  { num: 50, file: "erikai_tube.html", label: "📹 ErikAI Tube" },
-  { num: 51, file: "android_apk.html", label: "📲 Store pre Android" },
-  { num: 52, file: "hudba.html", label: "🔊 Hudba" },
-  { num: 53, file: "erikai_own_tube.html", label: "📹 Own Tube" },
-  { num: 54, file: "perrchat.html", label: "📩 Perr Chat" },
-  { num: 55, file: "erikai_kniha-html.html", label: "📘 ErikAI Kniha Html" },
-  { num: 56, file: "eriktvv.html", label: "📺 ErikAI TV(kopia)" },
-  { num: 57, file: "erikvyh.html", label: "🔍 ErikAI Vyhľadávanie" },
-  { num: 58, file: "pdfob.html", label: "🖼️ ErikAI z obrázkov na PDF" },
-  { num: 59, file: "emoji.html", label: "😍 ErikAI Emojimix" },
-  { num: 60, file: "remixsong.html", label: "🎵 ErikAI Remixsong" },
-  { num: 61, file: "prevodjednotiek.html", label: "📐 ErikAI Prevod Jednotiek" },
-  { num: 62, file: "vzorce.html", label: "🧮 ErikAI Vzorce" },
-  { num: 63, file: "grafy.html", label: "📈 ErikAI Grafy" },
-  { num: 64, file: "erikaiapkstudio.html", label: "⚙️ ErikAI APK STUDIO" },
-  { num: 65, file: "mixnastroje.html", label: "🫂 ErikAI MIXNASTROJE" },
-  { num: 66, file: "erikai_enginepro.html", label: "🚀 ErikAI EnginePRO" },
-  { num: 67, file: "erikaienginecss.html", label: "🎨 ErikAI EngineCSS" },
-  { num: 68, file: "erikairocketsk.html", label: "🚀 ErikAI RocketSK" },
-  { num: 69, file: "index4.html", label: "✨ ErikAI Welcome 2027" },
-  { num: 70, file: "kvantovy.html", label: "⚛️ ErikAI Kvantový počítač (demo)" },
-  { num: 71, file: "komplet_os.html", label: "⚙️ ErikAI OS Store" },
-  { num: 72, file: "univerzal.html", label: "🫂 ErikAI Univerzal (demo)" },
-  { num: 73, file: "4ai.html", label: "🤖 ErikAI 4AI Engine" },
-  { num: 74, file: "ai1.html", label: "🧠 ErikAI Core AI 1" },
-  { num: 75, file: "ai2.html", label: "🧠 ErikAI Core AI 2" },
-  { num: 76, file: "ai3.html", label: "🧠 ErikAI Core AI 3" },
-  { num: 77, file: "c1ai.html", label: "⚡ ErikAI C1 Neural" },
-  { num: 78, file: "d3ai.html", label: "🔮 ErikAI D3 Vision AI" },
-  { num: 79, file: "detektor.html", label: "🔍 Detektor & Senzory" },
-  { num: 80, file: "dsc002.html", label: "📊 DSC" },
-  { num: 81, file: "ecatia.html", label: "🌌 Ecatia" },
-  { num: 82, file: "elek1.html", label: "⚡ Elektronika Schemy" },
-  { num: 83, file: "erik_mohylak.html", label: "👤 Profil Erik Mohylák" },
-  { num: 84, file: "erikai2026.html", label: "🪐 ErikAI 2026 Core" },
-  { num: 85, file: "erikfifa.html", label: "⚽ ErikAI FIFA" },
-  { num: 86, file: "esinumerik.html", label: "🔢 EsiNumerik" },
-  { num: 87, file: "film.html", label: "🎬 ErikAI Kino & Filmy" },
-  { num: 88, file: "film4.html", label: "🍿 ErikAI Film Studio 4" },
-  { num: 89, file: "film5_opravena.html", label: "🎞️ ErikAI Film Studio 5" },
-  { num: 90, file: "formaty.html", label: "📁 Konvertor Formátov" },
-  { num: 91, file: "g2ai.html", label: "🤖 ErikAI G2 AI Lab" },
-  { num: 92, file: "game1.html", label: "🎮 ErikAI Mini Game 1" },
-  { num: 93, file: "geo1.html", label: "🌍 Geo" },
-  { num: 94, file: "lens3.html", label: "🔍 ErikAI Lens 3D" },
-  { num: 95, file: "love.html", label: "❤️ ErikAI Love Tester" },
-  { num: 96, file: "luxuss.html", label: "💎 ErikAI Premium Luxus" },
-  { num: 97, file: "napad.html", label: "💡 Generátor Nápadov" },
-  { num: 98, file: "nekonecne1.html", label: "♾️ Nekonečné Moduly 1" },
-  { num: 99, file: "pohladnica.html", label: "💌 Generátor Pohľadníc" },
-  { num: 100, file: "pozadie.html", label: "🖼️ Prispôsobenie Pozadia" },
-  { num: 101, file: "rell.html", label: "🔄 ErikAI Rell Modul" },
-  { num: 102, file: "skener_a4.html", label: "📄 Dokumentový Skener A4" },
-  { num: 103, file: "styl1.html", label: "🎨 Štýly & Témy 1" },
-  { num: 104, file: "vizitka.html", label: "🪪 Tvorba Vizitiek" },
-  { num: 105, file: "catia2d.html", label: "🎨 ERIKAI CATIA 2D" },
-  { num: 106, file: "erikaihtmlcoreland.html", label: "🪪 ERIKAI CORELAND" },
-  { num: 107, file: "bmi1.html", label: "🎨 ERIKAI Kalkulačka BMI" },
-  { num: 108, file: "mzdy1.html", label: "🪪 ERIKAI Kalkulačka Mzdy" },
-  { num: 109, file: "newerikchat.html", label: "New ErikAI Chat" },
-  { num: 110, file: "dph.html", label: "🎨 ERIKAI Kalkulačka DPH" },
-  { num: 111, file: "faktury.html", label: "🪪 ERIKAI Tvorba Faktúry" },
-  { num: 112, file: "morse.html", label: "ERIKAI Translate morseov" },
-  { num: 113, file: "rodokmen.html", label: "🪪 ERIKAI Tvorba Rodokmeň" },
-  { num: 114, file: "3dbox.html", label: "🎨 ERIKAI 3D Box" },
-  { num: 115, file: "editorpdf.html", label: "🪪 ERIKAI Editor PDF" },
-  { num: 116, file: "3dcatia.html", label: "ERIKAI 3D Catia" },
-  { num: 117, file: "3ddizajn.html", label: "🪪 ERIKAI 3D Dizajnovanie" },
-  { num: 118, file: "3dcraft.html", label: "ERIKAI 3D Craft 1.0" },
-  { num: 119, file: "3dcraftrun.html", label: "🪪 ERIKAI 3D Craft Run 2.0" },
-  { num: 120, file: "3dprocatia.html", label: "🪪 ERIKAI 3D Pro Catia" },
-  { num: 121, file: "treningai.html", label: "🪪 ERIKAI Trening AI" },
-  { num: 122, file: "rychlost.html", label: "🪪 ERIKAI Kalkulačka Rýchlosť" },
-  { num: 123, file: "pomocnikodkazov.html", label: "🪪 ERIKAI Pomocnik Odkazov" },
-  { num: 124, file: "tajnykod.html", label: "🪪 ERIKAI generátor Tajný kód" },
-  { num: 125, file: "coc2.html", label: "🪪 ERIKAI COC porovnávanie" },
-  { num: 126, file: "kvan.html", label: "🪪 ERIKAI Riešenie P=PN" },
-  { num: 127, file: "rieman.html", label: "🪪 ERIKAI Riešenie Riemannova Hypoteza" },
-  { num: 128, file: "gpsmapa.html", label: "🪪 ERIKAI GPS Navigácia" }
-];
-
-let activeManifestData = null;
-
-function createModulePwa(mod) {
-  const cleanName = mod.label.replace(/^[^\w\s]+\s*/, "").trim() || mod.file;
-  const slug = mod.file.replace(/\.html$/i, "");
-  const manifestFileName = `manifest-${slug}.webmanifest`;
-
-  const manifestObj = {
-    name: cleanName,
-    short_name: cleanName.slice(0, 12),
-    start_url: mod.file,
-    display: "standalone",
-    background_color: "#000000",
-    theme_color: "#00cc66",
-    description: "Vaša offline platforma AI",
-    icons: BASE_ICONS
-  };
-
-  const jsonText = JSON.stringify(manifestObj, null, 2);
-  const linkSnippet = `<link rel="manifest" href="${manifestFileName}">`;
-
-  activeManifestData = { fileName: manifestFileName, jsonText, linkSnippet, mod };
-
-  document.getElementById("panel-info").innerHTML =
-    `<strong>#${mod.num} ${cleanName}</strong> → Súbor: <code>${manifestFileName}</code> (<code>start_url: "${mod.file}"</code>)`;
-  document.getElementById("head-snippet").textContent = linkSnippet;
-  document.getElementById("manifest-preview").textContent = jsonText;
-  document.getElementById("launch-mod-btn").onclick = () => { location.href = mod.file; };
-  document.getElementById("output-panel").style.display = "block";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-document.getElementById("download-manifest-btn").addEventListener("click", () => {
-  if (!activeManifestData) return;
-  const blob = new Blob([activeManifestData.jsonText], { type: "application/manifest+json" });
+function downloadSingleManifest(item) {
+  const jsonStr = JSON.stringify(item.manifest, null, 2);
+  const blob = new Blob([jsonStr], { type: "application/manifest+json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = activeManifestData.fileName;
+  a.download = item.manifestFile;
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-});
+  document.getElementById("msg").textContent = `Stiahnuté: ${item.manifestFile} (#${item.num} ${item.manifest.name})`;
+}
 
-document.getElementById("copy-link-btn").addEventListener("click", async () => {
-  if (!activeManifestData) return;
-  try {
-    await navigator.clipboard.writeText(activeManifestData.linkSnippet);
-    alert("Skopírované: " + activeManifestData.linkSnippet);
-  } catch {
-    alert(activeManifestData.linkSnippet);
-  }
-});
-
-const grid = document.getElementById("grid");
-const search = document.getElementById("search");
-const counter = document.getElementById("counter");
-
-function render(list) {
-  counter.textContent = `${list.length} / ${HTML_MODULES.length} súborov`;
-  grid.innerHTML = "";
-  list.forEach(mod => {
-    const div = document.createElement("div");
-    div.className = "item";
-    div.innerHTML = `
-      <div>
-        <div class="num">#${mod.num} • ${mod.file}</div>
-        <div class="title">${mod.label}</div>
-        <div class="file">${mod.file}</div>
-      </div>
-      <div class="actions">
-        <button class="btn-pwa" onclick='createModulePwa(${JSON.stringify(mod)})'>Vytvoriť PWA</button>
-        <button class="btn-open" onclick="location.href='${mod.file}'">Otvoriť</button>
-      </div>
-    `;
-    grid.appendChild(div);
+function renderButtons(items) {
+  const container = document.getElementById("buttons-list");
+  container.innerHTML = "";
+  items.forEach(item => {
+    const btn = document.createElement("button");
+    btn.className = "mod-btn";
+    btn.innerHTML = `<span><span class="mod-num">#${item.num}</span> ${item.manifest.name}</span><span>⬇</span>`;
+    btn.onclick = () => downloadSingleManifest(item);
+    container.appendChild(btn);
   });
 }
 
-search.addEventListener("input", () => {
-  const q = search.value.toLowerCase().trim();
-  const filtered = HTML_MODULES.filter(m =>
-    String(m.num).includes(q) ||
-    m.file.toLowerCase().includes(q) ||
-    m.label.toLowerCase().includes(q)
+fetch("webmanifest.json")
+  .then(r => {
+    if (!r.ok) throw new Error("Nepodarilo sa načítať webmanifest.json");
+    return r.json();
+  })
+  .then(data => {
+    allModules = Object.values(data.modules);
+    document.getElementById("msg").textContent = `Načítaných ${allModules.length} manifestov z webmanifest.json. Klikni na tlačidlo pre stiahnutie.`;
+    renderButtons(allModules);
+  })
+  .catch(err => {
+    document.getElementById("msg").style.color = "#ff6b6b";
+    document.getElementById("msg").textContent = `Chyba: ${err.message} (spusti cez lokálny server alebo GitHub Pages).`;
+  });
+
+document.getElementById("filter").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase().trim();
+  const filtered = allModules.filter(item =>
+    String(item.num).includes(q) ||
+    item.file.toLowerCase().includes(q) ||
+    item.manifest.name.toLowerCase().includes(q) ||
+    item.manifestFile.toLowerCase().includes(q)
   );
-  render(filtered);
+  renderButtons(filtered);
 });
-
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
-}
-
-render(HTML_MODULES);
 </script>
 </body>
 </html>
