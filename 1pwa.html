@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ErikAI OS - App Builder</title>
+  <link id="dynamic-manifest" rel="manifest" href="">
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3; padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; }
+    button { background: #238636; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px; }
+    button:hover { background: #2ea043; }
+    .standalone-view { border: 2px solid #58a6ff; padding: 20px; border-radius: 12px; background: #161b22; }
+  </style>
+</head>
+<body>
+
+  <!-- HLAVNÉ ROZHRANIE ERIKAI OS (Výber modulov) -->
+  <div id="os-desktop">
+    <h1>ErikAI OS – Vyber modul pre vytvorenie PWA</h1>
+    <p>Klikni na ľubovoľný modul. Otvorí sa v samostatnom režime a môžeš si ho nainštalovať ako vlastnú aplikáciu na plochu.</p>
+    <div class="grid" id="app-list"></div>
+  </div>
+
+  <!-- REŽIM SAMOSTATNEJ VYTIAHUTEJ PWA APLIKÁCIE -->
+  <div id="standalone-app" style="display: none;" class="standalone-view">
+    <h2 id="app-title">Načítavam...</h2>
+    <p id="app-content"></p>
+    <button id="install-btn" style="display: none;">📲 Nainštalovať túto appku na plochu</button>
+    <p id="manual-hint" style="font-size: 0.9em; color: #8b949e;">
+      Tip: Ak sa tlačidlo nezobrazí, klikni v prehliadači na menu (⋮ alebo Zdieľať) → <b>Pridať na plochu / Nainštalovať aplikáciu</b>.
+    </p>
+    <button onclick="window.location.href = window.location.pathname" style="background: #30363d;">⬅ Späť do celého ErikAI OS</button>
+  </div>
+
+<script>
+// 1. Zoznam existujúcich častí v ErikAI OS
+const OS_MODULES = [
+  { id: "chat", name: "ErikAI Chat", color: "#238636", iconText: "AI", desc: "Samostatný AI asistent napojený na ErikDB pamäť." },
+  { id: "notes", name: "ErikAI Poznámky", color: "#1f6feb", iconText: "📝", desc: "Rýchly offline poznámkový blok." },
+  { id: "terminal", name: "ErikAI Terminál", color: "#8957e5", iconText: ">_", desc: "Príkazový riadok a správa databázy." },
+  { id: "vault", name: "ErikAI Trezor", color: "#da3633", iconText: "🔒", desc: "Šifrované úložisko hesiel a poznámok." }
+];
+
+// 2. Generátor PNG ikony priamo v prehliadači (netreba externé obrázky)
+function generateIconDataURL(text, bgColor) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 200px system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 256, 270);
+  return canvas.toDataURL("image/png");
+}
+
+// 3. Dynamické vytvorenie PWA Manifestu pre zvolený modul
+function applyManifest(appConfig) {
+  const appUrl = `${window.location.origin}${window.location.pathname}?module=${appConfig.id}`;
+  const iconUrl = generateIconDataURL(appConfig.iconText, appConfig.color);
+
+  const manifest = {
+    name: appConfig.name,
+    short_name: appConfig.name,
+    start_url: appUrl,
+    scope: appUrl,
+    display: "standalone",
+    background_color: "#0d1117",
+    theme_color: appConfig.color,
+    icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
+  };
+
+  const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+  document.getElementById("dynamic-manifest").href = URL.createObjectURL(blob);
+  document.title = appConfig.name;
+}
+
+// 4. Inicializácia pri načítaní stránky
+const params = new URLSearchParams(window.location.search);
+const activeModuleId = params.get("module");
+const activeModule = OS_MODULES.find(m => m.id === activeModuleId);
+
+if (activeModule) {
+  // Sme v režime konkrétnej vytiahnutej aplikácie
+  applyManifest(activeModule);
+  document.getElementById("os-desktop").style.display = "none";
+  document.getElementById("standalone-app").style.display = "block";
+  document.getElementById("app-title").textContent = activeModule.name;
+  document.getElementById("app-content").textContent = activeModule.desc;
+} else {
+  // Sme v hlavnom ErikAI OS – vykreslíme výber modulov
+  applyManifest({ id: "", name: "ErikAI OS", color: "#0d1117", iconText: "OS" });
+  const list = document.getElementById("app-list");
+  OS_MODULES.forEach(mod => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <h3>${mod.iconText} ${mod.name}</h3>
+      <p style="color:#8b949e; font-size:0.9em;">${mod.desc}</p>
+      <button onclick="window.location.href='?module=${mod.id}'">Vytvoriť a otvoriť PWA</button>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// 5. Zachytávanie tlačidla pre okamžitú inštaláciu PWA
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById("install-btn");
+  if (btn) {
+    btn.style.display = "block";
+    btn.onclick = async () => {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btn.style.display = "none";
+    };
+  }
+});
+
+// Registrácia Service Workera (nutné pre inštaláciu PWA)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
