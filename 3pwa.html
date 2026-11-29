@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ErikAI OS v3 – 128 Modulov na inštaláciu PWA</title>
+  <meta name="theme-color" content="#00e5ff">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #060b16;
+      color: #f0f6fc;
+      margin: 0;
+      padding: 18px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0b1930 0%, #10243e 100%);
+      border: 2px solid #00e5ff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .tag {
+      display: inline-block;
+      background: #00e5ff;
+      color: #060b16;
+      font-weight: 800;
+      font-size: 0.78em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 6px 0; font-size: 1.4em; color: #00e5ff; }
+    .desc { margin: 0 0 12px 0; color: #c9d7e8; font-size: 0.9em; line-height: 1.4; }
+    #search {
+      width: 100%;
+      max-width: 440px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #00e5ff;
+      background: #060b16;
+      color: #ffffff;
+      font-size: 0.95em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .mod-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0c1a2e;
+      border: 1px solid #00e5ff;
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .open-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86em;
+      text-align: left;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .open-btn:hover { color: #00e5ff; }
+    .json-btn {
+      background: #ff9900;
+      color: #060b16;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.75em;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .json-btn:hover { filter: brightness(1.1); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="tag">UPDATE v3 • OTVORENIE MODULU PRE PWA INŠTALÁCIU</div>
+    <h1>128 Modulov ErikAI OS</h1>
+    <p class="desc">
+      1. Klikni na názov modulu → otvorí sa jeho stránka.<br>
+      2. V Chrome klikni vpravo hore na <b>⋮</b> → <b>Nainštalovať aplikáciu</b> / <b>Pridať na plochu</b> (uloží sa na plochu ako PWA).
+    </p>
+    <input type="search" id="search" placeholder="Hľadať modul (číslo, názov, .html)...">
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="mod-card" data-file="realnastavenie.html" data-name="Návod nastavenie" data-short="Nastavenie"><button class="open-btn" onclick="openMod('realnastavenie.html')">#1 Návod nastavenie</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="pocasie.html" data-name="ErikAI Počasie" data-short="Počasie"><button class="open-btn" onclick="openMod('pocasie.html')">#2 ErikAI Počasie</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="kalendar.html" data-name="ErikAI Kalendár" data-short="Kalendár"><button class="open-btn" onclick="openMod('kalendar.html')">#3 ErikAI Kalendár</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="hodiny.html" data-name="ErikAI Hodiny a stopky" data-short="Hodiny"><button class="open-btn" onclick="openMod('hodiny.html')">#4 ErikAI Hodiny a stopky</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="budik.html" data-name="ErikAI Budík" data-short="Budík"><button class="open-btn" onclick="openMod('budik.html')">#5 ErikAI Budík</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikai-chat.html" data-name="Webová verzia ErikAI Chat" data-short="ErikAI Chat"><button class="open-btn" onclick="openMod('erikai-chat.html')">#6 Webová verzia ErikAI Chat</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="weberikai.html" data-name="Otvor aplikáciu (Android)" data-short="WebErikAI"><button class="open-btn" onclick="openMod('weberikai.html')">#7 Otvor aplikáciu (Android)</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="kalkulacku.html" data-name="Kalkulačka Pro" data-short="Kalkulačka"><button class="open-btn" onclick="openMod('kalkulacku.html')">#8 Kalkulačka Pro</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="poznamky.html" data-name="Poznámky" data-short="Poznámky"><button class="open-btn" onclick="openMod('poznamky.html')">#9 Poznámky</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="zaznam_nahravok.html" data-name="Záznam Nahrávok" data-short="Nahrávky"><button class="open-btn" onclick="openMod('zaznam_nahravok.html')">#10 Záznam Nahrávok</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="fotak.html" data-name="Kamera & Video" data-short="Kamera"><button class="open-btn" onclick="openMod('fotak.html')">#11 Kamera & Video</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="skener.html" data-name="QR Skener" data-short="QR Skener"><button class="open-btn" onclick="openMod('skener.html')">#12 QR Skener</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="kompas.html" data-name="Kompas" data-short="Kompas"><button class="open-btn" onclick="openMod('kompas.html')">#13 Kompas</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="kontakt_hovor.html" data-name="Kontakty & Hovory" data-short="Kontakty"><button class="open-btn" onclick="openMod('kontakt_hovor.html')">#14 Kontakty & Hovory</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="mail.html" data-name="E-mail" data-short="E-mail"><button class="open-btn" onclick="openMod('mail.html')">#15 E-mail</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="sms.html" data-name="SMS" data-short="SMS"><button class="open-btn" onclick="openMod('sms.html')">#16 SMS</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="galeria.html" data-name="Galéria" data-short="Galéria"><button class="open-btn" onclick="openMod('galeria.html')">#17 Galéria</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="mapy.html" data-name="Mapy" data-short="Mapy"><button class="open-btn" onclick="openMod('mapy.html')">#18 Mapy</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="spravca_subor.html" data-name="Správca Súborov" data-short="Súbory"><button class="open-btn" onclick="openMod('spravca_subor.html')">#19 Správca Súborov</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="dokumenty.html" data-name="Dokumenty" data-short="Dokumenty"><button class="open-btn" onclick="openMod('dokumenty.html')">#20 Dokumenty</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="pdfsk.html" data-name="PDF Editor" data-short="PDF Editor"><button class="open-btn" onclick="openMod('pdfsk.html')">#21 PDF Editor</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="tabulky.html" data-name="Tabuľky" data-short="Tabuľky"><button class="open-btn" onclick="openMod('tabulky.html')">#22 Tabuľky</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="prezentacie.html" data-name="Prezentácie" data-short="Prezentácie"><button class="open-btn" onclick="openMod('prezentacie.html')">#23 Prezentácie</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="speedmeter.html" data-name="Speedmeter" data-short="Speedmeter"><button class="open-btn" onclick="openMod('speedmeter.html')">#24 Speedmeter</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="radio.html" data-name="Rádio" data-short="Rádio"><button class="open-btn" onclick="openMod('radio.html')">#25 Rádio</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="video_editor.html" data-name="Editor videa" data-short="Video Editor"><button class="open-btn" onclick="openMod('video_editor.html')">#26 Editor videa</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="qr.html" data-name="QR generátor" data-short="QR Gen"><button class="open-btn" onclick="openMod('qr.html')">#27 QR generátor</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="kreslenie.html" data-name="Kreslenie" data-short="Kreslenie"><button class="open-btn" onclick="openMod('kreslenie.html')">#28 Kreslenie</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="translate.html" data-name="Prekladač" data-short="Prekladač"><button class="open-btn" onclick="openMod('translate.html')">#29 Prekladač</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikvv.html" data-name="ErikAI TV" data-short="ErikAI TV"><button class="open-btn" onclick="openMod('erikvv.html')">#30 ErikAI TV</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="spravy.html" data-name="Správy a noviny" data-short="Správy"><button class="open-btn" onclick="openMod('spravy.html')">#31 Správy a noviny</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="nudzove.html" data-name="Núdzové info" data-short="Núdzové"><button class="open-btn" onclick="openMod('nudzove.html')">#32 Núdzové info</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="support.html" data-name="Podpora" data-short="Podpora"><button class="open-btn" onclick="openMod('support.html')">#33 Podpora</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikaicorelang.html" data-name="CoreLang" data-short="CoreLang"><button class="open-btn" onclick="openMod('erikaicorelang.html')">#34 CoreLang</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="create_pwa.html" data-name="Tvorba PWA" data-short="Tvorba PWA"><button class="open-btn" onclick="openMod('create_pwa.html')">#35 Tvorba PWA</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="hra.html" data-name="Piškorky" data-short="Piškorky"><button class="open-btn" onclick="openMod('hra.html')">#36 Piškorky</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="sachy.html" data-name="Šachy" data-short="Šachy"><button class="open-btn" onclick="openMod('sachy.html')">#37 Šachy</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="dama.html" data-name="Dáma" data-short="Dáma"><button class="open-btn" onclick="openMod('dama.html')">#38 Dáma</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="ludo.html" data-name="Ultra Arena" data-short="Ultra Arena"><button class="open-btn" onclick="openMod('ludo.html')">#39 Ultra Arena</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="minicoc.html" data-name="MINI COC" data-short="MINI COC"><button class="open-btn" onclick="openMod('minicoc.html')">#40 MINI COC</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="coc.html" data-name="BIG COC" data-short="BIG COC"><button class="open-btn" onclick="openMod('coc.html')">#41 BIG COC</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="reakciahra.html" data-name="ErikAI Reakcia hra" data-short="Reakcia hra"><button class="open-btn" onclick="openMod('reakciahra.html')">#42 ErikAI Reakcia hra</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="writesped.html" data-name="ErikAI Writespeed" data-short="Writespeed"><button class="open-btn" onclick="openMod('writesped.html')">#43 ErikAI Writespeed</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="taprace.html" data-name="ErikAI Tap Race" data-short="Tap Race"><button class="open-btn" onclick="openMod('taprace.html')">#44 ErikAI Tap Race</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="memorymatch.html" data-name="ErikAI Memory Match" data-short="Memory Match"><button class="open-btn" onclick="openMod('memorymatch.html')">#45 ErikAI Memory Match</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="nastroje.html" data-name="Pomocné nástroje" data-short="Nástroje"><button class="open-btn" onclick="openMod('nastroje.html')">#46 Pomocné nástroje</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="generator_hesla_mena.html" data-name="Generátor hesiel" data-short="Heslá"><button class="open-btn" onclick="openMod('generator_hesla_mena.html')">#47 Generátor hesiel</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="ukazka.html" data-name="Ukážka" data-short="Ukážka"><button class="open-btn" onclick="openMod('ukazka.html')">#48 Ukážka</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="generator_obrazkov.html" data-name="Obrazomix" data-short="Obrazomix"><button class="open-btn" onclick="openMod('generator_obrazkov.html')">#49 Obrazomix</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikai_tube.html" data-name="ErikAI Tube" data-short="ErikAI Tube"><button class="open-btn" onclick="openMod('erikai_tube.html')">#50 ErikAI Tube</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="android_apk.html" data-name="Store pre Android" data-short="Android Store"><button class="open-btn" onclick="openMod('android_apk.html')">#51 Store pre Android</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="hudba.html" data-name="Hudba" data-short="Hudba"><button class="open-btn" onclick="openMod('hudba.html')">#52 Hudba</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikai_own_tube.html" data-name="Own Tube" data-short="Own Tube"><button class="open-btn" onclick="openMod('erikai_own_tube.html')">#53 Own Tube</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="perrchat.html" data-name="Perr Chat" data-short="Perr Chat"><button class="open-btn" onclick="openMod('perrchat.html')">#54 Perr Chat</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikai_kniha-html.html" data-name="ErikAI Kniha Html" data-short="Kniha HTML"><button class="open-btn" onclick="openMod('erikai_kniha-html.html')">#55 ErikAI Kniha Html</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="eriktvv.html" data-name="ErikAI TV(kopia)" data-short="ErikAI TV 2"><button class="open-btn" onclick="openMod('eriktvv.html')">#56 ErikAI TV(kopia)</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikvyh.html" data-name="ErikAI Vyhľadávanie" data-short="Vyhľadávanie"><button class="open-btn" onclick="openMod('erikvyh.html')">#57 ErikAI Vyhľadávanie</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="pdfob.html" data-name="ErikAI z obrázkov na PDF" data-short="Obrázky PDF"><button class="open-btn" onclick="openMod('pdfob.html')">#58 ErikAI z obrázkov na PDF</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="emoji.html" data-name="ErikAI Emojimix" data-short="Emojimix"><button class="open-btn" onclick="openMod('emoji.html')">#59 ErikAI Emojimix</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="remixsong.html" data-name="ErikAI Remixsong" data-short="Remixsong"><button class="open-btn" onclick="openMod('remixsong.html')">#60 ErikAI Remixsong</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="prevodjednotiek.html" data-name="ErikAI Prevod Jednotiek" data-short="Jednotky"><button class="open-btn" onclick="openMod('prevodjednotiek.html')">#61 ErikAI Prevod Jednotiek</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="vzorce.html" data-name="ErikAI Vzorce" data-short="Vzorce"><button class="open-btn" onclick="openMod('vzorce.html')">#62 ErikAI Vzorce</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="grafy.html" data-name="ErikAI Grafy" data-short="Grafy"><button class="open-btn" onclick="openMod('grafy.html')">#63 ErikAI Grafy</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikaiapkstudio.html" data-name="ErikAI APK STUDIO" data-short="APK Studio"><button class="open-btn" onclick="openMod('erikaiapkstudio.html')">#64 ErikAI APK STUDIO</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="mixnastroje.html" data-name="ErikAI MIXNASTROJE" data-short="MixNástroje"><button class="open-btn" onclick="openMod('mixnastroje.html')">#65 ErikAI MIXNASTROJE</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikai_enginepro.html" data-name="ErikAI EnginePRO" data-short="EnginePRO"><button class="open-btn" onclick="openMod('erikai_enginepro.html')">#66 ErikAI EnginePRO</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikaienginecss.html" data-name="ErikAI EngineCSS" data-short="EngineCSS"><button class="open-btn" onclick="openMod('erikaienginecss.html')">#67 ErikAI EngineCSS</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikairocketsk.html" data-name="ErikAI RocketSK" data-short="RocketSK"><button class="open-btn" onclick="openMod('erikairocketsk.html')">#68 ErikAI RocketSK</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="index4.html" data-name="ErikAI Welcome 2027" data-short="Welcome 2027"><button class="open-btn" onclick="openMod('index4.html')">#69 ErikAI Welcome 2027</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="kvantovy.html" data-name="ErikAI Kvantový počítač (demo)" data-short="Kvantový"><button class="open-btn" onclick="openMod('kvantovy.html')">#70 ErikAI Kvantový počítač</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="komplet_os.html" data-name="ErikAI OS Store" data-short="OS Store"><button class="open-btn" onclick="openMod('komplet_os.html')">#71 ErikAI OS Store</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="univerzal.html" data-name="ErikAI Univerzal (demo)" data-short="Univerzal"><button class="open-btn" onclick="openMod('univerzal.html')">#72 ErikAI Univerzal</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="4ai.html" data-name="ErikAI 4AI Engine" data-short="4AI Engine"><button class="open-btn" onclick="openMod('4ai.html')">#73 ErikAI 4AI Engine</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="ai1.html" data-name="ErikAI Core AI 1" data-short="Core AI 1"><button class="open-btn" onclick="openMod('ai1.html')">#74 ErikAI Core AI 1</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="ai2.html" data-name="ErikAI Core AI 2" data-short="Core AI 2"><button class="open-btn" onclick="openMod('ai2.html')">#75 ErikAI Core AI 2</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="ai3.html" data-name="ErikAI Core AI 3" data-short="Core AI 3"><button class="open-btn" onclick="openMod('ai3.html')">#76 ErikAI Core AI 3</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="c1ai.html" data-name="ErikAI C1 Neural" data-short="C1 Neural"><button class="open-btn" onclick="openMod('c1ai.html')">#77 ErikAI C1 Neural</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="d3ai.html" data-name="ErikAI D3 Vision AI" data-short="D3 Vision"><button class="open-btn" onclick="openMod('d3ai.html')">#78 ErikAI D3 Vision AI</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="detektor.html" data-name="Detektor & Senzory" data-short="Detektor"><button class="open-btn" onclick="openMod('detektor.html')">#79 Detektor & Senzory</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="dsc002.html" data-name="DSC" data-short="DSC"><button class="open-btn" onclick="openMod('dsc002.html')">#80 DSC</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="ecatia.html" data-name="Ecatia" data-short="Ecatia"><button class="open-btn" onclick="openMod('ecatia.html')">#81 Ecatia</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="elek1.html" data-name="Elektronika Schemy" data-short="Elektronika"><button class="open-btn" onclick="openMod('elek1.html')">#82 Elektronika Schemy</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erik_mohylak.html" data-name="Profil Erik Mohylák" data-short="Profil Erik"><button class="open-btn" onclick="openMod('erik_mohylak.html')">#83 Profil Erik Mohylák</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikai2026.html" data-name="ErikAI 2026 Core" data-short="2026 Core"><button class="open-btn" onclick="openMod('erikai2026.html')">#84 ErikAI 2026 Core</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikfifa.html" data-name="ErikAI FIFA" data-short="ErikAI FIFA"><button class="open-btn" onclick="openMod('erikfifa.html')">#85 ErikAI FIFA</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="esinumerik.html" data-name="EsiNumerik" data-short="EsiNumerik"><button class="open-btn" onclick="openMod('esinumerik.html')">#86 EsiNumerik</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="film.html" data-name="ErikAI Kino & Filmy" data-short="Kino & Filmy"><button class="open-btn" onclick="openMod('film.html')">#87 ErikAI Kino & Filmy</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="film4.html" data-name="ErikAI Film Studio 4" data-short="Film Studio 4"><button class="open-btn" onclick="openMod('film4.html')">#88 ErikAI Film Studio 4</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="film5_opravena.html" data-name="ErikAI Film Studio 5" data-short="Film Studio 5"><button class="open-btn" onclick="openMod('film5_opravena.html')">#89 ErikAI Film Studio 5</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="formaty.html" data-name="Konvertor Formátov" data-short="Formáty"><button class="open-btn" onclick="openMod('formaty.html')">#90 Konvertor Formátov</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="g2ai.html" data-name="ErikAI G2 AI Lab" data-short="G2 AI Lab"><button class="open-btn" onclick="openMod('g2ai.html')">#91 ErikAI G2 AI Lab</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="game1.html" data-name="ErikAI Mini Game 1" data-short="Mini Game 1"><button class="open-btn" onclick="openMod('game1.html')">#92 ErikAI Mini Game 1</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="geo1.html" data-name="Geo" data-short="Geo"><button class="open-btn" onclick="openMod('geo1.html')">#93 Geo</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="lens3.html" data-name="ErikAI Lens 3D" data-short="Lens 3D"><button class="open-btn" onclick="openMod('lens3.html')">#94 ErikAI Lens 3D</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="love.html" data-name="ErikAI Love Tester" data-short="Love Tester"><button class="open-btn" onclick="openMod('love.html')">#95 ErikAI Love Tester</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="luxuss.html" data-name="ErikAI Premium Luxus" data-short="Luxus"><button class="open-btn" onclick="openMod('luxuss.html')">#96 ErikAI Premium Luxus</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="napad.html" data-name="Generátor Nápadov" data-short="Nápady"><button class="open-btn" onclick="openMod('napad.html')">#97 Generátor Nápadov</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="nekonecne1.html" data-name="Nekonečné Moduly 1" data-short="Moduly 1"><button class="open-btn" onclick="openMod('nekonecne1.html')">#98 Nekonečné Moduly 1</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="pohladnica.html" data-name="Generátor Pohľadníc" data-short="Pohľadnice"><button class="open-btn" onclick="openMod('pohladnica.html')">#99 Generátor Pohľadníc</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="pozadie.html" data-name="Prispôsobenie Pozadia" data-short="Pozadie"><button class="open-btn" onclick="openMod('pozadie.html')">#100 Prispôsobenie Pozadia</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="rell.html" data-name="ErikAI Rell Modul" data-short="Rell Modul"><button class="open-btn" onclick="openMod('rell.html')">#101 ErikAI Rell Modul</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="skener_a4.html" data-name="Dokumentový Skener A4" data-short="Skener A4"><button class="open-btn" onclick="openMod('skener_a4.html')">#102 Dokumentový Skener A4</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="styl1.html" data-name="Štýly & Témy 1" data-short="Štýly 1"><button class="open-btn" onclick="openMod('styl1.html')">#103 Štýly & Témy 1</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="vizitka.html" data-name="Tvorba Vizitiek" data-short="Vizitky"><button class="open-btn" onclick="openMod('vizitka.html')">#104 Tvorba Vizitiek</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="catia2d.html" data-name="ERIKAI CATIA 2D" data-short="Catia 2D"><button class="open-btn" onclick="openMod('catia2d.html')">#105 ERIKAI CATIA 2D</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="erikaihtmlcoreland.html" data-name="ERIKAI CORELAND" data-short="Coreland"><button class="open-btn" onclick="openMod('erikaihtmlcoreland.html')">#106 ERIKAI CORELAND</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="bmi1.html" data-name="ERIKAI Kalkulačka BMI" data-short="BMI"><button class="open-btn" onclick="openMod('bmi1.html')">#107 ERIKAI Kalkulačka BMI</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="mzdy1.html" data-name="ERIKAI Kalkulačka Mzdy" data-short="Mzdy"><button class="open-btn" onclick="openMod('mzdy1.html')">#108 ERIKAI Kalkulačka Mzdy</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="newerikchat.html" data-name="New ErikAI Chat" data-short="New Chat"><button class="open-btn" onclick="openMod('newerikchat.html')">#109 New ErikAI Chat</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="dph.html" data-name="ERIKAI Kalkulačka DPH" data-short="DPH"><button class="open-btn" onclick="openMod('dph.html')">#110 ERIKAI Kalkulačka DPH</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="faktury.html" data-name="ERIKAI Tvorba Faktúry" data-short="Faktúry"><button class="open-btn" onclick="openMod('faktury.html')">#111 ERIKAI Tvorba Faktúry</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="morse.html" data-name="ERIKAI Translate morseov" data-short="Morseovka"><button class="open-btn" onclick="openMod('morse.html')">#112 ERIKAI Translate morseov</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="rodokmen.html" data-name="ERIKAI Tvorba Rodokmeň" data-short="Rodokmeň"><button class="open-btn" onclick="openMod('rodokmen.html')">#113 ERIKAI Tvorba Rodokmeň</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="3dbox.html" data-name="ERIKAI 3D Box" data-short="3D Box"><button class="open-btn" onclick="openMod('3dbox.html')">#114 ERIKAI 3D Box</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="editorpdf.html" data-name="ERIKAI Editor PDF" data-short="Editor PDF"><button class="open-btn" onclick="openMod('editorpdf.html')">#115 ERIKAI Editor PDF</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="3dcatia.html" data-name="ERIKAI 3D Catia" data-short="3D Catia"><button class="open-btn" onclick="openMod('3dcatia.html')">#116 ERIKAI 3D Catia</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="3ddizajn.html" data-name="ERIKAI 3D Dizajnovanie" data-short="3D Dizajn"><button class="open-btn" onclick="openMod('3ddizajn.html')">#117 ERIKAI 3D Dizajnovanie</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="3dcraft.html" data-name="ERIKAI 3D Craft 1.0" data-short="3D Craft"><button class="open-btn" onclick="openMod('3dcraft.html')">#118 ERIKAI 3D Craft 1.0</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="3dcraftrun.html" data-name="ERIKAI 3D Craft Run 2.0" data-short="Craft Run"><button class="open-btn" onclick="openMod('3dcraftrun.html')">#119 ERIKAI 3D Craft Run 2.0</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="3dprocatia.html" data-name="ERIKAI 3D Pro Catia" data-short="3D Pro"><button class="open-btn" onclick="openMod('3dprocatia.html')">#120 ERIKAI 3D Pro Catia</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="treningai.html" data-name="ERIKAI Trening AI" data-short="Trening AI"><button class="open-btn" onclick="openMod('treningai.html')">#121 ERIKAI Trening AI</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="rychlost.html" data-name="ERIKAI Kalkulačka Rýchlosť" data-short="Rýchlosť"><button class="open-btn" onclick="openMod('rychlost.html')">#122 ERIKAI Kalkulačka Rýchlosť</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="pomocnikodkazov.html" data-name="ERIKAI Pomocnik Odkazov" data-short="Odkazy"><button class="open-btn" onclick="openMod('pomocnikodkazov.html')">#123 ERIKAI Pomocnik Odkazov</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="tajnykod.html" data-name="ERIKAI generátor Tajný kód" data-short="Tajný kód"><button class="open-btn" onclick="openMod('tajnykod.html')">#124 ERIKAI generátor Tajný kód</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="coc2.html" data-name="ERIKAI COC porovnávanie" data-short="COC 2"><button class="open-btn" onclick="openMod('coc2.html')">#125 ERIKAI COC porovnávanie</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="kvan.html" data-name="ERIKAI Riešenie P=PN" data-short="P=PN"><button class="open-btn" onclick="openMod('kvan.html')">#126 ERIKAI Riešenie P=PN</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="rieman.html" data-name="ERIKAI Riešenie Riemannova Hypoteza" data-short="Riemann"><button class="open-btn" onclick="openMod('rieman.html')">#127 ERIKAI Riešenie Riemannova Hypoteza</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+    <div class="mod-card" data-file="gpsmapa.html" data-name="ERIKAI GPS Navigácia" data-short="GPS Mapa"><button class="open-btn" onclick="openMod('gpsmapa.html')">#128 ERIKAI GPS Navigácia</button><button class="json-btn" onclick="dlManifest(this)">JSON</button></div>
+  </div>
+
+<script>
+function openMod(file) {
+  window.location.href = file;
+}
+
+function dlManifest(btn) {
+  const card = btn.closest(".mod-card");
+  const file = card.dataset.file;
+  const name = card.dataset.name;
+  const shortName = card.dataset.short;
+  const slug = file.replace(/\.html$/i, "");
+
+  const manifestObj = {
+    name: name,
+    short_name: shortName,
+    start_url: file,
+    scope: "./",
+    display: "standalone",
+    background_color: "#060b16",
+    theme_color: "#00e5ff",
+    description: "Vaša offline platforma AI",
+    icons: [
+      { src: "ErikAI_192x192.png", sizes: "192x192", type: "image/png" },
+      { src: "ErikAI_512x512.png", sizes: "512x512", type: "image/png" }
+    ]
+  };
+
+  const a = document.createElement("a");
+  a.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj, null, 2));
+  a.download = `manifest-${slug}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+document.getElementById("search").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll(".mod-card").forEach(card => {
+    const match = !q || card.textContent.toLowerCase().includes(q) || card.dataset.file.toLowerCase().includes(q);
+    card.style.display = match ? "flex" : "none";
+  });
+});
+</script>
+</body>
+</html>
