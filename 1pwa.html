@@ -3,38 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ErikAI OS – PWA Launcher (128 modulov)</title>
+  <title>ErikAI Universe OS – PWA Launcher (128 modulov)</title>
+  <meta name="theme-color" content="#00cc66">
   <link id="dynamic-manifest" rel="manifest" href="">
   <style>
-    body { font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 20px; }
-    .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-    input { padding: 10px 14px; border-radius: 8px; border: 1px solid #30363d; background: #161b22; color: #e6edf3; min-width: 260px; }
-    .count { background: #1f6feb; color: #fff; padding: 6px 12px; border-radius: 999px; font-weight: bold; font-size: 0.9em; }
+    body { font-family: system-ui, sans-serif; background: #000000; color: #e6edf3; margin: 0; padding: 20px; }
+    .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #1f2923; padding-bottom: 15px; }
+    .brand-sub { color: #00cc66; font-size: 0.9em; font-weight: 600; }
+    input { padding: 10px 14px; border-radius: 8px; border: 1px solid #1f3a2b; background: #0b120e; color: #e6edf3; min-width: 260px; }
+    .count { background: #00cc66; color: #000000; padding: 6px 12px; border-radius: 999px; font-weight: bold; font-size: 0.9em; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-    .item { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-    .num { color: #8b949e; font-size: 0.8em; font-weight: bold; }
+    .item { background: #0a0f0c; border: 1px solid #193023; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .num { color: #00cc66; font-size: 0.8em; font-weight: bold; }
     .title { font-weight: bold; font-size: 1em; }
-    .file { color: #58a6ff; font-size: 0.85em; word-break: break-all; }
+    .file { color: #8b949e; font-size: 0.85em; word-break: break-all; }
     .actions { display: flex; gap: 8px; }
-    button { flex: 1; padding: 8px 10px; border: none; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.85em; }
-    .btn-pwa { background: #238636; color: #fff; }
-    .btn-open { background: #30363d; color: #e6edf3; }
-    #install-banner { display: none; background: #1f242d; border: 1px solid #58a6ff; padding: 14px; border-radius: 10px; margin-bottom: 20px; }
+    button { flex: 1; padding: 8px 10px; border: none; border-radius: 7px; cursor: pointer; font-weight: 700; font-size: 0.85em; }
+    .btn-pwa { background: #00cc66; color: #000000; }
+    .btn-open { background: #16221b; color: #e6edf3; border: 1px solid #264232; }
+    .btn-home { background: #111a15; color: #00cc66; border: 1px solid #00cc66; padding: 8px 14px; flex: 0 0 auto; }
+    #install-banner { display: none; background: #081810; border: 1px solid #00cc66; padding: 14px; border-radius: 10px; margin-bottom: 20px; }
   </style>
 </head>
 <body>
 
   <div id="install-banner">
     <strong id="banner-title"></strong>
-    <button id="install-btn" class="btn-pwa" style="margin-left: 12px; padding: 8px 14px;">Nainštalovať ako PWA</button>
+    <button id="install-btn" class="btn-pwa" style="margin-left: 12px; padding: 8px 14px; flex: 0 0 auto;">Nainštalovať ako PWA</button>
   </div>
 
   <div class="top-bar">
     <div>
-      <h1 style="margin: 0;">ErikAI OS – Vytvorenie PWA z existujúcich modulov</h1>
-      <small style="color: #8b949e;">Vyber niektorý z existujúcich HTML súborov a priprav ho ako samostatnú PWA.</small>
+      <div class="brand-sub">ERIKAI UNIVERSE OS • OFFLINE PLATFORMA AI</div>
+      <h1 style="margin: 2px 0 0 0;">Vytvorenie PWA z modulov (128 ks)</h1>
+      <small style="color: #9ba39e;">Napojené na hlavný manifest ErikAI OS (#000000 / #00cc66) a ikony ErikAI_192x192.png / ErikAI_512x512.png.</small>
     </div>
-    <div style="display: flex; align-items: center; gap: 10px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+      <button class="btn-home" onclick="location.href='index.html'">⬅ Hlavný ErikAI OS (index.html)</button>
       <input type="search" id="search" placeholder="Hľadať podľa čísla, názvu alebo .html...">
       <span class="count" id="counter">128 / 128 súborov</span>
     </div>
@@ -43,6 +48,18 @@
   <div class="grid" id="grid"></div>
 
 <script>
+const CORE_MANIFEST_BASE = {
+  background_color: "#000000",
+  theme_color: "#00cc66",
+  display: "standalone",
+  description: "Vaša offline platforma AI",
+  core_start_url: "index.html",
+  icons: [
+    { src: "ErikAI_192x192.png", sizes: "192x192", type: "image/png" },
+    { src: "ErikAI_512x512.png", sizes: "512x512", type: "image/png" }
+  ]
+};
+
 const HTML_MODULES = [
   { num: 1, file: "realnastavenie.html", label: "⚙️ Návod nastavenie" },
   { num: 2, file: "pocasie.html", label: "🌞 ErikAI Počasie" },
@@ -174,37 +191,24 @@ const HTML_MODULES = [
   { num: 128, file: "gpsmapa.html", label: "🪪 ERIKAI GPS Navigácia" }
 ];
 
-function makeIcon(text) {
-  const c = document.createElement("canvas");
-  c.width = 512; c.height = 512;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#161b22";
-  ctx.fillRect(0, 0, 512, 512);
-  ctx.fillStyle = "#58a6ff";
-  ctx.font = "bold 150px system-ui";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, 256, 265);
-  return c.toDataURL("image/png");
-}
-
 function setModuleManifest(mod) {
   const cleanName = mod.label.replace(/^[^\w\s]+\s*/, "").trim() || mod.file;
   const targetUrl = `${window.location.origin}${window.location.pathname}?pwa=${encodeURIComponent(mod.file)}`;
   const manifest = {
-    name: cleanName,
+    name: `${cleanName} – ErikAI Universe OS`,
     short_name: cleanName.slice(0, 12),
     start_url: targetUrl,
     scope: targetUrl,
-    display: "standalone",
-    background_color: "#0d1117",
-    theme_color: "#0d1117",
-    icons: [{ src: makeIcon(String(mod.num)), sizes: "512x512", type: "image/png" }]
+    display: CORE_MANIFEST_BASE.display,
+    background_color: CORE_MANIFEST_BASE.background_color,
+    theme_color: CORE_MANIFEST_BASE.theme_color,
+    description: `${CORE_MANIFEST_BASE.description} (${mod.file})`,
+    icons: CORE_MANIFEST_BASE.icons
   };
   const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
   document.getElementById("dynamic-manifest").href = URL.createObjectURL(blob);
-  document.title = `${mod.num}. ${cleanName}`;
-  document.getElementById("banner-title").textContent = `Pripravený manifest pre #${mod.num}: ${cleanName} (${mod.file})`;
+  document.title = `#${mod.num} ${cleanName} – ErikAI Universe OS`;
+  document.getElementById("banner-title").textContent = `Napojené na ErikAI OS • #${mod.num}: ${cleanName} (${mod.file})`;
   document.getElementById("install-banner").style.display = "block";
 }
 
@@ -220,7 +224,7 @@ function render(list) {
     div.className = "item";
     div.innerHTML = `
       <div>
-        <div class="num">#${mod.num}</div>
+        <div class="num">#${mod.num} • ErikAI OS</div>
         <div class="title">${mod.label}</div>
         <div class="file">${mod.file}</div>
       </div>
@@ -263,7 +267,7 @@ document.getElementById("install-btn").addEventListener("click", async () => {
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
 }
 
 render(HTML_MODULES);
