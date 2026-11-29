@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ErikAI – Univerzálny Učebný & Skúškový Tréner (Režimy A–E)</title>
+  <meta name="theme-color" content="#00cc66">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #060a08;
+      color: #e8f5ee;
+      margin: 0;
+      padding: 18px;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, #0b1c14 0%, #10291d 100%);
+      border: 2px solid #00cc66;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      background: #00cc66;
+      color: #04120a;
+      font-weight: 800;
+      font-size: 0.78em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 6px 0; font-size: 1.45em; color: #34eb8f; }
+    .sub { margin: 0; color: #b5cfc1; font-size: 0.92em; }
+
+    .input-box {
+      background: #0b1410;
+      border: 1px solid #1e3d2d;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 165px;
+      background: #050907;
+      color: #e8f5ee;
+      border: 1px solid #264f3a;
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 0.95em;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .file-label {
+      background: #13261d;
+      border: 1px dashed #00cc66;
+      color: #8af2bc;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88em;
+      font-weight: 600;
+    }
+    input[type="file"] { display: none; }
+    .btn-primary {
+      background: #00cc66;
+      color: #04120a;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95em;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #162920;
+      color: #d6f5e5;
+      border: 1px solid #2c5440;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88em;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .mode-tab {
+      background: #0c1712;
+      color: #cde8d9;
+      border: 1px solid #234735;
+      border-radius: 10px;
+      padding: 11px 10px;
+      font-weight: 700;
+      font-size: 0.88em;
+      cursor: pointer;
+      text-align: center;
+    }
+    .mode-tab.active {
+      background: #00cc66;
+      color: #04120a;
+      border-color: #00cc66;
+    }
+
+    .stage {
+      background: #0b1410;
+      border: 1px solid #1e3d2d;
+      border-radius: 14px;
+      padding: 18px;
+      min-height: 240px;
+    }
+    .q-card {
+      background: #070e0b;
+      border: 1px solid #1c3829;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .q-title { font-weight: 700; margin-bottom: 10px; color: #7ff0b6; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #101f18;
+      color: #e8f5ee;
+      border: 1px solid #274d3a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      font-size: 0.92em;
+    }
+    .opt-btn:hover { border-color: #00cc66; }
+    .opt-btn.selected { background: #183d2b; border-color: #00cc66; }
+    .opt-btn.correct { background: #0d4728; border-color: #00e676; color: #ffffff; }
+    .opt-btn.wrong { background: #4a151b; border-color: #ff5252; color: #ffd6d6; }
+
+    /* Pexeso */
+    .pexeso-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .pex-card {
+      background: #102119;
+      border: 2px solid #264f3a;
+      border-radius: 10px;
+      padding: 14px 10px;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.86em;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pex-card.hidden-face {
+      background: linear-gradient(135deg, #0d261a, #143827);
+      color: #00cc66;
+      font-size: 1.2em;
+      font-weight: 800;
+    }
+    .pex-card.matched {
+      background: #0c3b23;
+      border-color: #00e676;
+      color: #9effc9;
+      cursor: default;
+    }
+
+    /* Karticky / Ucenie */
+    .flashcard {
+      background: #070e0b;
+      border: 2px solid #00cc66;
+      border-radius: 12px;
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .step-item {
+      background: #070e0b;
+      border-left: 4px solid #00cc66;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .blur-step {
+      filter: blur(5px);
+      cursor: pointer;
+      user-select: none;
+      transition: filter 0.2s;
+    }
+    .blur-step.revealed { filter: none; }
+    .score-banner {
+      background: #0e2e1e;
+      border: 1px solid #00cc66;
+      padding: 12px;
+      border-radius: 9px;
+      margin-top: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="badge">ERIKAI UNIVERSE • UNIVERZÁLNY UČEBNÝ SYSTÉM</div>
+    <h1>Skúškový test, Krúžkovacie, Pexeso & Krokovanie (A–E)</h1>
+    <p class="sub">Vlož ľubovoľný text z poznámok, Wordu, prezentácie alebo PDF – systém z neho automaticky vytvorí testy a hry na učenie.</p>
+  </div>
+
+  <div class="input-box">
+    <textarea id="sourceText" placeholder="Sem vlož text na učenie...
+Tip: Najlepšie fungujú vety alebo riadky typu:
+Pojem - vysvetlenie
+Alebo bežný súvislý text z učebnice, prezentácie či poznámok."></textarea>
+    <div class="controls">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <label class="file-label">
+          📂 Nahrať textový súbor (.txt, .md, .csv)
+          <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.html">
+        </label>
+        <button class="btn-secondary" onclick="loadDemoText()">✨ Vložiť ukážkový text</button>
+      </div>
+      <button class="btn-primary" onclick="processMaterial()">⚡ Vytvoriť učenie a testy</button>
+    </div>
+  </div>
+
+  <div class="modes">
+    <button class="mode-tab active" data-mode="A" onclick="switchMode('A')">Režim A: Skúškový test</button>
+    <button class="mode-tab" data-mode="B" onclick="switchMode('B')">Režim B: Krúžkovacie</button>
+    <button class="mode-tab" data-mode="C" onclick="switchMode('C')">Režim C: Pexeso</button>
+    <button class="mode-tab" data-mode="D" onclick="switchMode('D')">Režim D: Kartičky & Doplňovačka</button>
+    <button class="mode-tab" data-mode="E" onclick="switchMode('E')">Režim E: Krokovanie</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <p style="color:#8fb39f;">Vlož text hore a klikni na <b>Vytvoriť učenie a testy</b>.</p>
+  </div>
+</div>
+
+<script>
+let parsedItems = []; // { term, def, full }
+let currentMode = 'A';
+let cardIndex = 0;
+let cardFlipped = false;
+
+document.getElementById('fileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const raw = ev.target.result || '';
+    const cleaned = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    document.getElementById('sourceText').value = cleaned;
+    processMaterial();
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+
+function loadDemoText() {
+  document.getElementById('sourceText').value =
+`CPU - Centrálna procesorová jednotka, ktorá vykonáva inštrukcie programov.
+RAM - Operačná pamäť slúžiaca na dočasné uloženie spustených dát a aplikácií.
+SSD - Rýchle polovodičové úložisko bez pohyblivých mechanických častí.
+HTML - Značkovací jazyk používaný na tvorbu štruktúry webových stránok.
+CSS - Kaskádové štýly určujúce vzhľad, farby a rozloženie prvkov na webe.
+JavaScript - Programovací jazyk, ktorý zabezpečuje interaktivitu a logiku v prehliadači.
+HTTP - Protokol určený na prenos webových dokumentov medzi serverom a klientom.
+Algoritmus - Presný postup krokov vedúci k vyriešeniu danej úlohy.`;
+  processMaterial();
+}
+
+function parseTextToKnowledge(text) {
+  const lines = text
+    .split(/\n+/)
+    .map(l => l.trim())
+    .filter(l => l.length > 8);
+
+  const items = [];
+
+  lines.forEach(line => {
+    // 1. Ak je riadok vo formáte "Pojem - definícia" alebo "Pojem : definícia"
+    const sepMatch = line.match(/^([^:\-–]{2,55})\s*[:\-–]\s*(.{6,})$/);
+    if (sepMatch) {
+      items.push({
+        term: sepMatch[1].trim(),
+        def: sepMatch[2].trim(),
+        full: line
+      });
+      return;
+    }
+
+    // 2. Rozdelenie na vety a vytvorenie kľúčového slova na doplnenie
+    const sentences = line.split(/(?<=[.!?])\s+/).filter(s => s.length > 15);
+    sentences.forEach(sentence => {
+      const words = sentence.split(/\s+/);
+      const candidates = words
+        .map(w => w.replace(/[.,!?;:()"„“]/g, ''))
+        .filter(w => w.length >= 5);
+
+      if (candidates.length > 0) {
+        const keyword = candidates.sort((a, b) => b.length - a.length)[0];
+        const masked = sentence.replace(keyword, '________');
+        items.push({
+          term: keyword,
+          def: masked,
+          full: sentence
+        });
+      }
+    });
+  });
+
+  return items.slice(0, 30);
+}
+
+function processMaterial() {
+  const text = document.getElementById('sourceText').value.trim();
+  if (!text) {
+    alert('Najprv vlož text alebo poznámky, z ktorých sa chceš učiť.');
+    return;
+  }
+  parsedItems = parseTextToKnowledge(text);
+  if (parsedItems.length < 2) {
+    alert('Text je príliš krátky. Pridaj aspoň 2–3 vety alebo odrážky.');
+    return;
+  }
+  cardIndex = 0;
+  cardFlipped = false;
+  renderStage();
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  renderStage();
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildOptions(correctTerm, allItems) {
+  const distractors = shuffle(
+    allItems.map(i => i.term).filter(t => t.toLowerCase() !== correctTerm.toLowerCase())
+  ).slice(0, 3);
+  return shuffle([correctTerm, ...distractors]);
+}
+
+function renderStage() {
+  const stage = document.getElementById('stage');
+  if (parsedItems.length < 2) {
+    stage.innerHTML = '<p style="color:#8fb39f;">Vlož text hore a klikni na <b>Vytvoriť učenie a testy</b>.</p>';
+    return;
+  }
+
+  if (currentMode === 'A') renderExamMode(stage);
+  if (currentMode === 'B') renderCircleMode(stage);
+  if (currentMode === 'C') renderPexesoMode(stage);
+  if (currentMode === 'D') renderFlashcardMode(stage);
+  if (currentMode === 'E') renderStepMode(stage);
+}
+
+// REŽIM A: Skúškový test (vyhodnotí sa až na konci ako reálna skúška)
+function renderExamMode(stage) {
+  const questions = parsedItems.slice(0, 10).map((item, idx) => ({
+    idx,
+    question: item.def,
+    correct: item.term,
+    options: buildOptions(item.term, parsedItems),
+    chosen: null
+  }));
+
+  let html = `<h3>Režim A: Skúškový test (${questions.length} otázok)</h3>
+              <p style="color:#9ec4b0;font-size:0.9em;">Vyber odpovede ku všetkým otázkam a na konci klikni na <b>Vyhodnotiť skúšku</b>.</p>`;
+
+  questions.forEach((q, qi) => {
+    html += `<div class="q-card" id="exam-q-${qi}">
+      <div class="q-title">${qi + 1}. ${q.question}</div>
+      ${q.options.map((opt, oi) => `
+        <button class="opt-btn" onclick="selectExamOpt(${qi}, ${oi}, this)">
+          ${String.fromCharCode(65 + oi)}) ${opt}
+        </button>
+      `).join('')}
+    </div>`;
+  });
+
+  html += `<button class="btn-primary" onclick="evaluateExam()">✅ Vyhodnotiť skúšku</button>
+           <div id="exam-result"></div>`;
+  stage.innerHTML = html;
+  window._examQuestions = questions;
+}
+
+function selectExamOpt(qi, oi, btn) {
+  window._examQuestions[qi].chosen = window._examQuestions[qi].options[oi];
+  const card = document.getElementById(`exam-q-${qi}`);
+  card.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function evaluateExam() {
+  const qs = window._examQuestions;
+  let score = 0;
+  qs.forEach((q, qi) => {
+    const card = document.getElementById(`exam-q-${qi}`);
+    const btns = card.querySelectorAll('.opt-btn');
+    btns.forEach((b, oi) => {
+      const val = q.options[oi];
+      b.classList.remove('selected');
+      if (val === q.correct) b.classList.add('correct');
+      else if (val === q.chosen && q.chosen !== q.correct) b.classList.add('wrong');
+    });
+    if (q.chosen === q.correct) score++;
+  });
+  const pct = Math.round((score / qs.length) * 100);
+  document.getElementById('exam-result').innerHTML =
+    `<div class="score-banner">Výsledok skúšky: ${score} / ${qs.length} (${pct} %)</div>`;
+}
+
+// REŽIM B: Krúžkovacie (okamžitá spätná väzba po kliknutí)
+function renderCircleMode(stage) {
+  const questions = parsedItems.slice(0, 12).map(item => ({
+    question: item.def,
+    correct: item.term,
+    options: buildOptions(item.term, parsedItems)
+  }));
+
+  let html = `<h3>Režim B: Krúžkovacie (okamžitá kontrola)</h3>
+              <p style="color:#9ec4b0;font-size:0.9em;">Klikni na A, B, C alebo D – hneď uvidíš, či je odpoveď správna.</p>`;
+
+  questions.forEach((q, qi) => {
+    html += `<div class="q-card" id="circ-q-${qi}">
+      <div class="q-title">${qi + 1}. ${q.question}</div>
+      ${q.options.map((opt, oi) => `
+        <button class="opt-btn" onclick="checkCircleOpt(${qi}, '${opt.replace(/'/g, "\\'")}', '${q.correct.replace(/'/g, "\\'")}', this)">
+          ${String.fromCharCode(65 + oi)}) ${opt}
+        </button>
+      `).join('')}
+    </div>`;
+  });
+
+  stage.innerHTML = html;
+}
+
+function checkCircleOpt(qi, chosen, correct, btn) {
+  const card = document.getElementById(`circ-q-${qi}`);
+  card.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add('correct');
+  } else {
+    btn.classList.add('wrong');
+    card.querySelectorAll('.opt-btn').forEach(b => {
+      if (b.textContent.includes(correct)) b.classList.add('correct');
+    });
+  }
+}
+
+// REŽIM C: Pexeso (párovanie pojem <-> vysvetlenie)
+function renderPexesoMode(stage) {
+  const subset = parsedItems.slice(0, 6);
+  const cards = [];
+  subset.forEach((item, idx) => {
+    cards.push({ pairId: idx, text: item.term, type: 'Pojem' });
+    cards.push({ pairId: idx, text: item.def.slice(0, 85), type: 'Význam' });
+  });
+  const deck = shuffle(cards);
+
+  stage.innerHTML = `
+    <h3>Režim C: Pexeso – spájaj dvojice (${subset.length} párov)</h3>
+    <p style="color:#9ec4b0;font-size:0.9em;">Otoč vždy 2 kartičky a nájdi pojem + jeho správny význam.</p>
+    <div class="pexeso-grid" id="pexeso-grid">
+      ${deck.map((c, i) => `
+        <div class="pex-card hidden-face" data-idx="${i}" onclick="flipPexeso(${i})">?</div>
+      `).join('')}
+    </div>
+    <div id="pexeso-msg" style="margin-top:12px;color:#34eb8f;font-weight:700;"></div>
+  `;
+
+  window._pexDeck = deck;
+  window._pexOpen = [];
+  window._pexMatched = 0;
+  window._pexLock = false;
+}
+
+function flipPexeso(idx) {
+  if (window._pexLock) return;
+  const el = document.querySelector(`.pex-card[data-idx="${idx}"]`);
+  if (!el || !el.classList.contains('hidden-face')) return;
+
+  el.classList.remove('hidden-face');
+  el.textContent = window._pexDeck[idx].text;
+  window._pexOpen.push({ idx, el, pairId: window._pexDeck[idx].pairId });
+
+  if (window._pexOpen.length === 2) {
+    window._pexLock = true;
+    const [first, second] = window._pexOpen;
+    if (first.pairId === second.pairId) {
+      first.el.classList.add('matched');
+      second.el.classList.add('matched');
+      window._pexMatched++;
+      window._pexOpen = [];
+      window._pexLock = false;
+      if (window._pexMatched === window._pexDeck.length / 2) {
+        document.getElementById('pexeso-msg').textContent = '🎉 Výborne! Našiel si všetky dvojice.';
+      }
+    } else {
+      setTimeout(() => {
+        first.el.classList.add('hidden-face');
+        first.el.textContent = '?';
+        second.el.classList.add('hidden-face');
+        second.el.textContent = '?';
+        window._pexOpen = [];
+        window._pexLock = false;
+      }, 950);
+    }
+  }
+}
+
+// REŽIM D: Učiace kartičky (Flashcards)
+function renderFlashcardMode(stage) {
+  const item = parsedItems[cardIndex % parsedItems.length];
+  stage.innerHTML = `
+    <h3>Režim D: Učiace kartičky (${cardIndex + 1} / ${parsedItems.length})</h3>
+    <p style="color:#9ec4b0;font-size:0.9em;">Ťukni na kartičku pre otočenie medzi pojmom a vysvetlením.</p>
+    <div class="flashcard" onclick="toggleCard()">
+      <div style="font-size:0.8em;color:#00cc66;margin-bottom:8px;">
+        ${cardFlipped ? 'VYSVETLENIE / KONTEXT' : 'POJEM / OTÁZKA'}
+      </div>
+      <div style="font-size:1.2em;font-weight:700;">
+        ${cardFlipped ? item.full : item.term}
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-secondary" onclick="prevCard()">⬅ Predchádzajúca</button>
+      <button class="btn-primary" onclick="nextCard()">Ďalšia kartička ➡</button>
+    </div>
+  `;
+}
+
+function toggleCard() { cardFlipped = !cardFlipped; renderFlashcardMode(document.getElementById('stage')); }
+function nextCard() { cardIndex = (cardIndex + 1) % parsedItems.length; cardFlipped = false; renderFlashcardMode(document.getElementById('stage')); }
+function prevCard() { cardIndex = (cardIndex - 1 + parsedItems.length) % parsedItems.length; cardFlipped = false; renderFlashcardMode(document.getElementById('stage')); }
+
+// REŽIM E: Krokovanie (postupné odkrývanie látky krok za krokom)
+function renderStepMode(stage) {
+  let html = `<h3>Režim E: Krokovanie látky</h3>
+              <p style="color:#9ec4b0;font-size:0.9em;">Skús si najprv spomenúť na odpoveď a potom ťukni na rozmazaný text, aby sa odkryl.</p>`;
+
+  parsedItems.forEach((item, i) => {
+    html += `<div class="step-item">
+      <div style="font-weight:700;color:#34eb8f;">Krok ${i + 1}: ${item.term}</div>
+      <div class="blur-step" onclick="this.classList.toggle('revealed')">${item.def}</div>
+    </div>`;
+  });
+
+  html += `<button class="btn-secondary" onclick="document.querySelectorAll('.blur-step').forEach(el => el.classList.add('revealed'))">👁 Odkryť všetky kroky</button>`;
+  stage.innerHTML = html;
+}
+</script>
+</body>
+</html>
