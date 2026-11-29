@@ -30,13 +30,14 @@
   <div id="install-banner">
     <strong id="banner-title"></strong>
     <button id="install-btn" class="btn-pwa" style="margin-left: 12px; padding: 8px 14px; flex: 0 0 auto;">Nainštalovať ako PWA</button>
+    <button id="launch-mod-btn" class="btn-open" style="margin-left: 8px; padding: 8px 14px; flex: 0 0 auto;">Spustiť modul</button>
   </div>
 
   <div class="top-bar">
     <div>
-      <div class="brand-sub">ERIKAI UNIVERSE OS • OFFLINE PLATFORMA AI</div>
+      <div class="brand-sub">ERIKAI UNIVERSE OS • OFFLINE PLATFORMA AI (CACHE V3)</div>
       <h1 style="margin: 2px 0 0 0;">Vytvorenie PWA z modulov (128 ks)</h1>
-      <small style="color: #9ba39e;">Napojené na hlavný manifest ErikAI OS (#000000 / #00cc66) a ikony ErikAI_192x192.png / ErikAI_512x512.png.</small>
+      <small style="color: #9ba39e;">Napojené na hlavný manifest ErikAI OS (#000000 / #00cc66) a offline Service Worker.</small>
     </div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
       <button class="btn-home" onclick="location.href='index.html'">⬅ Hlavný ErikAI OS (index.html)</button>
@@ -191,7 +192,10 @@ const HTML_MODULES = [
   { num: 128, file: "gpsmapa.html", label: "🪪 ERIKAI GPS Navigácia" }
 ];
 
+let currentModule = null;
+
 function setModuleManifest(mod) {
+  currentModule = mod;
   const cleanName = mod.label.replace(/^[^\w\s]+\s*/, "").trim() || mod.file;
   const targetUrl = `${window.location.origin}${window.location.pathname}?pwa=${encodeURIComponent(mod.file)}`;
   const manifest = {
@@ -209,6 +213,7 @@ function setModuleManifest(mod) {
   document.getElementById("dynamic-manifest").href = URL.createObjectURL(blob);
   document.title = `#${mod.num} ${cleanName} – ErikAI Universe OS`;
   document.getElementById("banner-title").textContent = `Napojené na ErikAI OS • #${mod.num}: ${cleanName} (${mod.file})`;
+  document.getElementById("launch-mod-btn").onclick = () => { location.href = mod.file; };
   document.getElementById("install-banner").style.display = "block";
 }
 
