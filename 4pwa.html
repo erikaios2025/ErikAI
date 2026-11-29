@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ErikAI – Odkazy na moduly</title>
+  <meta name="theme-color" content="#10b981">
+  <link rel="icon" href="ErikAI_192x192.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #090714;
+      color: #f5f3ff;
+      margin: 0;
+      padding: 18px;
+    }
+    .top {
+      background: linear-gradient(135deg, #160d2b 0%, #0b241d 100%);
+      border: 2px solid #10b981;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      display: inline-block;
+      background: #a855f7;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 6px 0; font-size: 1.4em; color: #34d399; }
+    p { margin: 0 0 12px 0; color: #ddd6fe; font-size: 0.9em; line-height: 1.4; }
+    input {
+      width: 100%;
+      max-width: 420px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #a855f7;
+      background: #090714;
+      color: #ffffff;
+      font-size: 0.95em;
+    }
+    .links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    a.mod-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: #120e24;
+      border: 1px solid #a855f7;
+      color: #ffffff;
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.86em;
+    }
+    a.mod-link:hover, a.mod-link:active {
+      background: #10b981;
+      border-color: #10b981;
+      color: #090714;
+    }
+    .go {
+      font-size: 0.8em;
+      font-weight: 800;
+      background: #10b981;
+      color: #090714;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    a.mod-link:hover .go, a.mod-link:active .go {
+      background: #090714;
+      color: #10b981;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <div class="pill">UPDATE v4 • OBYČAJNÉ ODKAZY (ERIKAI)</div>
+    <h1>ErikAI – Rýchle odkazy na moduly</h1>
+    <p>Klikni na odkaz, otvorí sa tvoj modul a môžeš si ho skúsiť hodiť ako odkaz / skratku na plochu.</p>
+    <input type="search" id="search" placeholder="Hľadať modul...">
+  </div>
+
+  <div class="links" id="links">
+    <a class="mod-link" href="realnastavenie.html"><span>#1 Návod nastavenie</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="pocasie.html"><span>#2 ErikAI Počasie</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="kalendar.html"><span>#3 ErikAI Kalendár</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="hodiny.html"><span>#4 ErikAI Hodiny a stopky</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="budik.html"><span>#5 ErikAI Budík</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikai-chat.html"><span>#6 Webová verzia ErikAI Chat</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="weberikai.html"><span>#7 Otvor aplikáciu (Android)</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="kalkulacku.html"><span>#8 Kalkulačka Pro</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="poznamky.html"><span>#9 Poznámky</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="zaznam_nahravok.html"><span>#10 Záznam Nahrávok</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="fotak.html"><span>#11 Kamera & Video</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="skener.html"><span>#12 QR Skener</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="kompas.html"><span>#13 Kompas</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="kontakt_hovor.html"><span>#14 Kontakty & Hovory</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="mail.html"><span>#15 E-mail</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="sms.html"><span>#16 SMS</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="galeria.html"><span>#17 Galéria</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="mapy.html"><span>#18 Mapy</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="spravca_subor.html"><span>#19 Správca Súborov</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="dokumenty.html"><span>#20 Dokumenty</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="pdfsk.html"><span>#21 PDF Editor</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="tabulky.html"><span>#22 Tabuľky</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="prezentacie.html"><span>#23 Prezentácie</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="speedmeter.html"><span>#24 Speedmeter</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="radio.html"><span>#25 Rádio</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="video_editor.html"><span>#26 Editor videa</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="qr.html"><span>#27 QR generátor</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="kreslenie.html"><span>#28 Kreslenie</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="translate.html"><span>#29 Prekladač</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikvv.html"><span>#30 ErikAI TV</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="spravy.html"><span>#31 Správy a noviny</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="nudzove.html"><span>#32 Núdzové info</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="support.html"><span>#33 Podpora</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikaicorelang.html"><span>#34 CoreLang</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="create_pwa.html"><span>#35 Tvorba PWA</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="hra.html"><span>#36 Piškorky</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="sachy.html"><span>#37 Šachy</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="dama.html"><span>#38 Dáma</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="ludo.html"><span>#39 Ultra Arena</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="minicoc.html"><span>#40 MINI COC</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="coc.html"><span>#41 BIG COC</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="reakciahra.html"><span>#42 ErikAI Reakcia hra</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="writesped.html"><span>#43 ErikAI Writespeed</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="taprace.html"><span>#44 ErikAI Tap Race</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="memorymatch.html"><span>#45 ErikAI Memory Match</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="nastroje.html"><span>#46 Pomocné nástroje</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="generator_hesla_mena.html"><span>#47 Generátor hesiel</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="ukazka.html"><span>#48 Ukážka</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="generator_obrazkov.html"><span>#49 Obrazomix</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikai_tube.html"><span>#50 ErikAI Tube</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="android_apk.html"><span>#51 Store pre Android</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="hudba.html"><span>#52 Hudba</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikai_own_tube.html"><span>#53 Own Tube</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="perrchat.html"><span>#54 Perr Chat</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikai_kniha-html.html"><span>#55 ErikAI Kniha Html</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="eriktvv.html"><span>#56 ErikAI TV(kopia)</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikvyh.html"><span>#57 ErikAI Vyhľadávanie</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="pdfob.html"><span>#58 ErikAI z obrázkov na PDF</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="emoji.html"><span>#59 ErikAI Emojimix</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="remixsong.html"><span>#60 ErikAI Remixsong</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="prevodjednotiek.html"><span>#61 ErikAI Prevod Jednotiek</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="vzorce.html"><span>#62 ErikAI Vzorce</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="grafy.html"><span>#63 ErikAI Grafy</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikaiapkstudio.html"><span>#64 ErikAI APK STUDIO</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="mixnastroje.html"><span>#65 ErikAI MIXNASTROJE</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikai_enginepro.html"><span>#66 ErikAI EnginePRO</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikaienginecss.html"><span>#67 ErikAI EngineCSS</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikairocketsk.html"><span>#68 ErikAI RocketSK</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="index4.html"><span>#69 ErikAI Welcome 2027</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="kvantovy.html"><span>#70 ErikAI Kvantový počítač (demo)</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="komplet_os.html"><span>#71 ErikAI OS Store</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="univerzal.html"><span>#72 ErikAI Univerzal (demo)</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="4ai.html"><span>#73 ErikAI 4AI Engine</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="ai1.html"><span>#74 ErikAI Core AI 1</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="ai2.html"><span>#75 ErikAI Core AI 2</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="ai3.html"><span>#76 ErikAI Core AI 3</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="c1ai.html"><span>#77 ErikAI C1 Neural</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="d3ai.html"><span>#78 ErikAI D3 Vision AI</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="detektor.html"><span>#79 Detektor & Senzory</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="dsc002.html"><span>#80 DSC</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="ecatia.html"><span>#81 Ecatia</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="elek1.html"><span>#82 Elektronika Schemy</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erik_mohylak.html"><span>#83 Profil Erik Mohylák</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikai2026.html"><span>#84 ErikAI 2026 Core</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikfifa.html"><span>#85 ErikAI FIFA</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="esinumerik.html"><span>#86 EsiNumerik</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="film.html"><span>#87 ErikAI Kino & Filmy</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="film4.html"><span>#88 ErikAI Film Studio 4</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="film5_opravena.html"><span>#89 ErikAI Film Studio 5</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="formaty.html"><span>#90 Konvertor Formátov</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="g2ai.html"><span>#91 ErikAI G2 AI Lab</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="game1.html"><span>#92 ErikAI Mini Game 1</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="geo1.html"><span>#93 Geo</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="lens3.html"><span>#94 ErikAI Lens 3D</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="love.html"><span>#95 ErikAI Love Tester</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="luxuss.html"><span>#96 ErikAI Premium Luxus</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="napad.html"><span>#97 Generátor Nápadov</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="nekonecne1.html"><span>#98 Nekonečné Moduly 1</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="pohladnica.html"><span>#99 Generátor Pohľadníc</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="pozadie.html"><span>#100 Prispôsobenie Pozadia</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="rell.html"><span>#101 ErikAI Rell Modul</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="skener_a4.html"><span>#102 Dokumentový Skener A4</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="styl1.html"><span>#103 Štýly & Témy 1</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="vizitka.html"><span>#104 Tvorba Vizitiek</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="catia2d.html"><span>#105 ERIKAI CATIA 2D</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="erikaihtmlcoreland.html"><span>#106 ERIKAI CORELAND</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="bmi1.html"><span>#107 ERIKAI Kalkulačka BMI</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="mzdy1.html"><span>#108 ERIKAI Kalkulačka Mzdy</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="newerikchat.html"><span>#109 New ErikAI Chat</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="dph.html"><span>#110 ERIKAI Kalkulačka DPH</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="faktury.html"><span>#111 ERIKAI Tvorba Faktúry</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="morse.html"><span>#112 ERIKAI Translate morseov</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="rodokmen.html"><span>#113 ERIKAI Tvorba Rodokmeň</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="3dbox.html"><span>#114 ERIKAI 3D Box</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="editorpdf.html"><span>#115 ERIKAI Editor PDF</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="3dcatia.html"><span>#116 ERIKAI 3D Catia</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="3ddizajn.html"><span>#117 ERIKAI 3D Dizajnovanie</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="3dcraft.html"><span>#118 ERIKAI 3D Craft 1.0</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="3dcraftrun.html"><span>#119 ERIKAI 3D Craft Run 2.0</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="3dprocatia.html"><span>#120 ERIKAI 3D Pro Catia</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="treningai.html"><span>#121 ERIKAI Trening AI</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="rychlost.html"><span>#122 ERIKAI Kalkulačka Rýchlosť</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="pomocnikodkazov.html"><span>#123 ERIKAI Pomocnik Odkazov</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="tajnykod.html"><span>#124 ERIKAI generátor Tajný kód</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="coc2.html"><span>#125 ERIKAI COC porovnávanie</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="kvan.html"><span>#126 ERIKAI Riešenie P=PN</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="rieman.html"><span>#127 ERIKAI Riešenie Riemannova Hypoteza</span><span class="go">ODKAZ</span></a>
+    <a class="mod-link" href="gpsmapa.html"><span>#128 ERIKAI GPS Navigácia</span><span class="go">ODKAZ</span></a>
+  </div>
+
+<script>
+document.getElementById("search").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll("a.mod-link").forEach(a => {
+    const match = !q || a.textContent.toLowerCase().includes(q) || a.getAttribute("href").toLowerCase().includes(q);
+    a.style.display = match ? "flex" : "none";
+  });
+});
+</script>
+</body>
+</html>
