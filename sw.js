@@ -1,9 +1,11 @@
-const CACHE_NAME = 'erikai-cache-v2'; // verzia cache
+const CACHE_NAME = 'erikai-cache-v3'; // verzia cache
+
 const FILES_TO_CACHE = [
-  // Hlavné stránky
+  // Hlavné stránky a existujúce moduly
   'index.html',
   'index2.html',
   'index3.html',
+  'index4.html',
   'android_apk.html',
   'budik.html',
   'create_pwa.html',
@@ -58,8 +60,81 @@ const FILES_TO_CACHE = [
   'realnastavenie.html',
   'prehliadac.html',
   'onlineprehliadac.html',
+  'erikvv.html',
+  'spravy.html',
+  'reakciahra.html',
+  'writesped.html',
+  'taprace.html',
+  'memorymatch.html',
+  'ukazka.html',
+  'perrchat.html',
+  'emoji.html',
+  'remixsong.html',
+  'prevodjednotiek.html',
+  'vzorce.html',
+  'grafy.html',
+  'erikaiapkstudio.html',
+  'mixnastroje.html',
+  '4ai.html',
+  'ai1.html',
+  'ai2.html',
+  'ai3.html',
+  'c1ai.html',
+  'd3ai.html',
+  'detektor.html',
+  'dsc002.html',
+  'ecatia.html',
+  'elek1.html',
+  'erik_mohylak.html',
+  'erikai2026.html',
+  'erikfifa.html',
+  'esinumerik.html',
+  'film.html',
+  'film4.html',
+  'film5_opravena.html',
+  'formaty.html',
+  'g2ai.html',
+  'game1.html',
+  'geo1.html',
+  'lens3.html',
+  'love.html',
+  'luxuss.html',
+  'napad.html',
+  'nekonecne1.html',
+  'pohladnica.html',
+  'pozadie.html',
+  'rell.html',
+  'skener_a4.html',
+  'styl1.html',
+  'vizitka.html',
+  'catia2d.html',
+  'erikaihtmlcoreland.html',
+  'bmi1.html',
+  'mzdy1.html',
+  'newerikchat.html',
+  'dph.html',
+  'faktury.html',
+  'morse.html',
+  'rodokmen.html',
+  '3dbox.html',
+  'editorpdf.html',
+  '3dcatia.html',
+  '3ddizajn.html',
+  '3dcraft.html',
+  '3dcraftrun.html',
+  '3dprocatia.html',
+  'treningai.html',
+  'rychlost.html',
+  'pomocnikodkazov.html',
+  'tajnykod.html',
+  'coc2.html',
+  'kvan.html',
+  'rieman.html',
+  'gpsmapa.html',
 
-  // Obrázky a APK
+  // Obrázky, ikony a APK
+  'ErikAI_192x192.png',
+  'ErikAI_512x512.png',
   'APP_Dowloand/Erik1.jpg',
   'APP_Dowloand/Erik2.jpg',
   'APP_Dowloand/Erik3.jpg',
@@ -88,7 +163,7 @@ const FILES_TO_CACHE = [
   'APP_Dowloand/erikai_icon_512.png',
   'APP_Dowloand/qr_erikai.png',
 
-  // Nové HTML súbory
+  // Ďalšie HTML súbory
   '01zaklad.html',
   '02nadpisy.html',
   '03odkazy.html',
@@ -110,20 +185,28 @@ const FILES_TO_CACHE = [
   'minicoc.html',
   'pdfob.html',
   'erikai_enginepro.html',
-'erikaienginecss.html',
-'erikairocketsk.html',
-'index4.html',
-'kvantovy.html',
-'komplet_os.html',
-'univerzal.html'
+  'erikaienginecss.html',
+  'erikairocketsk.html',
+  'kvantovy.html',
+  'komplet_os.html',
+  'univerzal.html'
 ];
 
-// Inštalácia SW a ukladanie súborov
+// Inštalácia SW a bezpečné ukladanie súborov (nepadne ani ak 1 súbor chýba)
 self.addEventListener('install', e => {
   console.log('Service Worker: Installed');
   e.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(FILES_TO_CACHE))
+    caches.open(CACHE_NAME).then(async cache => {
+      await Promise.all(
+        FILES_TO_CACHE.map(async url => {
+          try {
+            await cache.add(url);
+          } catch (err) {
+            console.warn('Nepodarilo sa cachovať:', url, err);
+          }
+        })
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -146,11 +229,21 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Fetch: najprv cache, potom sieť
+// Fetch: najprv cache (vrátane ignorovania query parametrov pri HTML), potom sieť
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+
   e.respondWith(
-    caches.match(e.request).then(response => {
-      return response || fetch(e.request);
+    caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }).then(cached => {
+      if (cached) return cached;
+
+      return fetch(e.request).then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200 && e.request.url.startsWith(self.location.origin)) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+        }
+        return networkResponse;
+      }).catch(() => caches.match('index.html'));
     })
   );
 });
