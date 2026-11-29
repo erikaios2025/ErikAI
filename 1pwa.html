@@ -23,24 +23,21 @@
     .btn-open { background: #16221b; color: #e6edf3; border: 1px solid #264232; }
     .btn-home { background: #111a15; color: #00cc66; border: 1px solid #00cc66; padding: 8px 14px; flex: 0 0 auto; }
     #install-banner { display: none; background: #081810; border: 1px solid #00cc66; padding: 14px; border-radius: 10px; margin-bottom: 20px; }
-    .status-box { background: #09100c; border: 1px solid #1b3326; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.85em; color: #9ba39e; }
   </style>
 </head>
 <body>
 
-  <div class="status-box" id="pwa-status">Kontrolujem PWA prostredie...</div>
-
   <div id="install-banner">
     <strong id="banner-title"></strong>
-    <button id="install-btn" class="btn-pwa" style="margin-left: 12px; padding: 8px 14px; flex: 0 0 auto;">Nainštalovať ako PWA</button>
-    <button id="launch-mod-btn" class="btn-open" style="margin-left: 8px; padding: 8px 14px; flex: 0 0 auto;">Spustiť modul</button>
+    <button id="install-btn" class="btn-pwa" style="margin-left: 12px; padding: 8px 14px; flex: 0 0 auto;">Nainštalovať PWA</button>
+    <button id="launch-mod-btn" class="btn-open" style="margin-left: 8px; padding: 8px 14px; flex: 0 0 auto;">Otvoriť modul</button>
   </div>
 
   <div class="top-bar">
     <div>
-      <div class="brand-sub">ERIKAI UNIVERSE OS • OFFLINE PLATFORMA AI (CACHE V3)</div>
+      <div class="brand-sub">ERIKAI UNIVERSE OS • OFFLINE PLATFORMA AI</div>
       <h1 style="margin: 2px 0 0 0;">Vytvorenie PWA z modulov (128 ks)</h1>
-      <small style="color: #9ba39e;">Napojené na hlavný manifest ErikAI OS (#000000 / #00cc66) a offline Service Worker.</small>
+      <small style="color: #9ba39e;">Každý zo 128 modulov používa štruktúru hlavného manifestu so svojím názvom a start_url.</small>
     </div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
       <button class="btn-home" onclick="location.href='index.html'">⬅ Hlavný ErikAI OS (index.html)</button>
@@ -52,17 +49,10 @@
   <div class="grid" id="grid"></div>
 
 <script>
-const CORE_MANIFEST_BASE = {
-  background_color: "#000000",
-  theme_color: "#00cc66",
-  display: "standalone",
-  description: "Vaša offline platforma AI",
-  core_start_url: "index.html",
-  icons: [
-    { src: "ErikAI_192x192.png", sizes: "192x192", type: "image/png" },
-    { src: "ErikAI_512x512.png", sizes: "512x512", type: "image/png" }
-  ]
-};
+const BASE_ICONS = [
+  { src: "ErikAI_192x192.png", sizes: "192x192", type: "image/png" },
+  { src: "ErikAI_512x512.png", sizes: "512x512", type: "image/png" }
+];
 
 const HTML_MODULES = [
   { num: 1, file: "realnastavenie.html", label: "⚙️ Návod nastavenie" },
@@ -195,24 +185,26 @@ const HTML_MODULES = [
   { num: 128, file: "gpsmapa.html", label: "🪪 ERIKAI GPS Navigácia" }
 ];
 
-function setModuleManifest(mod) {
+function buildModuleManifest(mod) {
   const cleanName = mod.label.replace(/^[^\w\s]+\s*/, "").trim() || mod.file;
-  const targetUrl = `${window.location.origin}${window.location.pathname}?pwa=${encodeURIComponent(mod.file)}`;
-  const manifest = {
-    name: `${cleanName} – ErikAI Universe OS`,
+  return {
+    name: cleanName,
     short_name: cleanName.slice(0, 12),
-    start_url: targetUrl,
-    scope: targetUrl,
-    display: CORE_MANIFEST_BASE.display,
-    background_color: CORE_MANIFEST_BASE.background_color,
-    theme_color: CORE_MANIFEST_BASE.theme_color,
-    description: `${CORE_MANIFEST_BASE.description} (${mod.file})`,
-    icons: CORE_MANIFEST_BASE.icons
+    start_url: mod.file,
+    display: "standalone",
+    background_color: "#000000",
+    theme_color: "#00cc66",
+    description: "Vaša offline platforma AI",
+    icons: BASE_ICONS
   };
-  const encoded = encodeURIComponent(JSON.stringify(manifest));
+}
+
+function selectModule(mod) {
+  const manifestObj = buildModuleManifest(mod);
+  const encoded = encodeURIComponent(JSON.stringify(manifestObj));
   document.getElementById("dynamic-manifest").href = `data:application/json;charset=utf-8,${encoded}`;
-  document.title = `#${mod.num} ${cleanName} – ErikAI Universe OS`;
-  document.getElementById("banner-title").textContent = `Napojené na ErikAI OS • #${mod.num}: ${cleanName} (${mod.file})`;
+  document.title = `${manifestObj.name} – ErikAI OS`;
+  document.getElementById("banner-title").textContent = `#${mod.num} ${manifestObj.name} (start_url: "${mod.file}")`;
   document.getElementById("launch-mod-btn").onclick = () => { location.href = mod.file; };
   document.getElementById("install-banner").style.display = "block";
 }
@@ -220,7 +212,6 @@ function setModuleManifest(mod) {
 const grid = document.getElementById("grid");
 const search = document.getElementById("search");
 const counter = document.getElementById("counter");
-const statusBox = document.getElementById("pwa-status");
 
 function render(list) {
   counter.textContent = `${list.length} / ${HTML_MODULES.length} súborov`;
@@ -230,12 +221,12 @@ function render(list) {
     div.className = "item";
     div.innerHTML = `
       <div>
-        <div class="num">#${mod.num} • ErikAI OS</div>
+        <div class="num">#${mod.num} • start_url: ${mod.file}</div>
         <div class="title">${mod.label}</div>
         <div class="file">${mod.file}</div>
       </div>
       <div class="actions">
-        <button class="btn-pwa" onclick='setModuleManifest(${JSON.stringify(mod)})'>Vytvoriť PWA</button>
+        <button class="btn-pwa" onclick='selectModule(${JSON.stringify(mod)})'>Vytvoriť PWA</button>
         <button class="btn-open" onclick="location.href='${mod.file}'">Otvoriť</button>
       </div>
     `;
@@ -253,45 +244,26 @@ search.addEventListener("input", () => {
   render(filtered);
 });
 
-const selectedFile = new URLSearchParams(window.location.search).get("pwa");
-const found = HTML_MODULES.find(m => m.file === selectedFile);
-if (found) {
-  setModuleManifest(found);
-}
-
 let deferredPrompt;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  updateStatus();
 });
+
 document.getElementById("install-btn").addEventListener("click", async () => {
   if (deferredPrompt) {
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
     deferredPrompt = null;
-    updateStatus();
   } else {
-    alert("Prehliadač zatiaľ neponúkol automatické okno. Použi menu prehliadača (⋮) → Pridať na plochu / Nainštalovať aplikáciu.");
+    alert("Ak sa neotvorilo okno inštalácie, klikni v prehliadači na menu (⋮) → Pridať na plochu / Nainštalovať aplikáciu.");
   }
 });
 
-let swRegistered = false;
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js", { scope: "./" })
-    .then(() => { swRegistered = true; updateStatus(); })
-    .catch(() => { updateStatus(); });
+  navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-function updateStatus() {
-  const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
-  statusBox.innerHTML = `
-    Protokol: <b>${location.protocol}</b> (${isSecure ? "OK pre PWA" : "NEBEŽÍ NA HTTPS/LOCALHOST – PWA inštalácia bude zablokovaná!"}) •
-    Service Worker: <b>${swRegistered ? "Aktívny (sw.js)" : "Čaká / chyba"}</b> •
-    Priama inštalácia tlačidlom: <b>${deferredPrompt ? "Pripravená" : "Použi menu prehliadača (⋮ → Pridať na plochu)"}</b>
-  `;
-}
-updateStatus();
 render(HTML_MODULES);
 </script>
 </body>
