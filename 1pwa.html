@@ -23,9 +23,12 @@
     .btn-open { background: #16221b; color: #e6edf3; border: 1px solid #264232; }
     .btn-home { background: #111a15; color: #00cc66; border: 1px solid #00cc66; padding: 8px 14px; flex: 0 0 auto; }
     #install-banner { display: none; background: #081810; border: 1px solid #00cc66; padding: 14px; border-radius: 10px; margin-bottom: 20px; }
+    .status-box { background: #09100c; border: 1px solid #1b3326; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.85em; color: #9ba39e; }
   </style>
 </head>
 <body>
+
+  <div class="status-box" id="pwa-status">Kontrolujem PWA prostredie...</div>
 
   <div id="install-banner">
     <strong id="banner-title"></strong>
@@ -192,10 +195,7 @@ const HTML_MODULES = [
   { num: 128, file: "gpsmapa.html", label: "🪪 ERIKAI GPS Navigácia" }
 ];
 
-let currentModule = null;
-
 function setModuleManifest(mod) {
-  currentModule = mod;
   const cleanName = mod.label.replace(/^[^\w\s]+\s*/, "").trim() || mod.file;
   const targetUrl = `${window.location.origin}${window.location.pathname}?pwa=${encodeURIComponent(mod.file)}`;
   const manifest = {
@@ -209,8 +209,8 @@ function setModuleManifest(mod) {
     description: `${CORE_MANIFEST_BASE.description} (${mod.file})`,
     icons: CORE_MANIFEST_BASE.icons
   };
-  const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-  document.getElementById("dynamic-manifest").href = URL.createObjectURL(blob);
+  const encoded = encodeURIComponent(JSON.stringify(manifest));
+  document.getElementById("dynamic-manifest").href = `data:application/json;charset=utf-8,${encoded}`;
   document.title = `#${mod.num} ${cleanName} – ErikAI Universe OS`;
   document.getElementById("banner-title").textContent = `Napojené na ErikAI OS • #${mod.num}: ${cleanName} (${mod.file})`;
   document.getElementById("launch-mod-btn").onclick = () => { location.href = mod.file; };
@@ -220,6 +220,7 @@ function setModuleManifest(mod) {
 const grid = document.getElementById("grid");
 const search = document.getElementById("search");
 const counter = document.getElementById("counter");
+const statusBox = document.getElementById("pwa-status");
 
 function render(list) {
   counter.textContent = `${list.length} / ${HTML_MODULES.length} súborov`;
@@ -262,19 +263,35 @@ let deferredPrompt;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
+  updateStatus();
 });
 document.getElementById("install-btn").addEventListener("click", async () => {
   if (deferredPrompt) {
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
     deferredPrompt = null;
+    updateStatus();
+  } else {
+    alert("Prehliadač zatiaľ neponúkol automatické okno. Použi menu prehliadača (⋮) → Pridať na plochu / Nainštalovať aplikáciu.");
   }
 });
 
+let swRegistered = false;
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("sw.js", { scope: "./" })
+    .then(() => { swRegistered = true; updateStatus(); })
+    .catch(() => { updateStatus(); });
 }
 
+function updateStatus() {
+  const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  statusBox.innerHTML = `
+    Protokol: <b>${location.protocol}</b> (${isSecure ? "OK pre PWA" : "NEBEŽÍ NA HTTPS/LOCALHOST – PWA inštalácia bude zablokovaná!"}) •
+    Service Worker: <b>${swRegistered ? "Aktívny (sw.js)" : "Čaká / chyba"}</b> •
+    Priama inštalácia tlačidlom: <b>${deferredPrompt ? "Pripravená" : "Použi menu prehliadača (⋮ → Pridať na plochu)"}</b>
+  `;
+}
+updateStatus();
 render(HTML_MODULES);
 </script>
 </body>
