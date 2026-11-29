@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ErikAI Universe OS – PWA Launcher (128 modulov)</title>
   <meta name="theme-color" content="#00cc66">
-  <link id="dynamic-manifest" rel="manifest" href="">
+  <link rel="manifest" href="manifest.json">
   <style>
     body { font-family: system-ui, sans-serif; background: #000000; color: #e6edf3; margin: 0; padding: 20px; }
     .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #1f2923; padding-bottom: 15px; }
@@ -22,22 +22,30 @@
     .btn-pwa { background: #00cc66; color: #000000; }
     .btn-open { background: #16221b; color: #e6edf3; border: 1px solid #264232; }
     .btn-home { background: #111a15; color: #00cc66; border: 1px solid #00cc66; padding: 8px 14px; flex: 0 0 auto; }
-    #install-banner { display: none; background: #081810; border: 1px solid #00cc66; padding: 14px; border-radius: 10px; margin-bottom: 20px; }
+    #output-panel { display: none; background: #081810; border: 1px solid #00cc66; padding: 16px; border-radius: 10px; margin-bottom: 20px; }
+    pre { background: #000000; border: 1px solid #193023; padding: 12px; border-radius: 8px; overflow-x: auto; color: #a7f3d0; font-size: 0.85em; }
   </style>
 </head>
 <body>
 
-  <div id="install-banner">
-    <strong id="banner-title"></strong>
-    <button id="install-btn" class="btn-pwa" style="margin-left: 12px; padding: 8px 14px; flex: 0 0 auto;">Nainštalovať PWA</button>
-    <button id="launch-mod-btn" class="btn-open" style="margin-left: 8px; padding: 8px 14px; flex: 0 0 auto;">Otvoriť modul</button>
+  <div id="output-panel">
+    <div id="panel-info" style="margin-bottom: 10px;"></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+      <button id="download-manifest-btn" class="btn-pwa" style="flex: 0 0 auto;">⬇ Stiahnuť .webmanifest</button>
+      <button id="copy-link-btn" class="btn-open" style="flex: 0 0 auto;">📋 Kopírovať &lt;link rel="manifest"&gt;</button>
+      <button id="launch-mod-btn" class="btn-open" style="flex: 0 0 auto;">▶ Otvoriť modul</button>
+    </div>
+    <div style="font-size: 0.85em; color: #9ba39e; margin-bottom: 4px;">Riadok do &lt;head&gt; v súbore modulu:</div>
+    <pre id="head-snippet"></pre>
+    <div style="font-size: 0.85em; color: #9ba39e; margin-bottom: 4px;">Obsah manifest súboru:</div>
+    <pre id="manifest-preview"></pre>
   </div>
 
   <div class="top-bar">
     <div>
       <div class="brand-sub">ERIKAI UNIVERSE OS • OFFLINE PLATFORMA AI</div>
       <h1 style="margin: 2px 0 0 0;">Vytvorenie PWA z modulov (128 ks)</h1>
-      <small style="color: #9ba39e;">Každý zo 128 modulov používa štruktúru hlavného manifestu so svojím názvom a start_url.</small>
+      <small style="color: #9ba39e;">Vyber modul – stiahne sa reálny manifest súbor na nahratie ku modulu.</small>
     </div>
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
       <button class="btn-home" onclick="location.href='index.html'">⬅ Hlavný ErikAI OS (index.html)</button>
@@ -185,9 +193,14 @@ const HTML_MODULES = [
   { num: 128, file: "gpsmapa.html", label: "🪪 ERIKAI GPS Navigácia" }
 ];
 
-function buildModuleManifest(mod) {
+let activeManifestData = null;
+
+function createModulePwa(mod) {
   const cleanName = mod.label.replace(/^[^\w\s]+\s*/, "").trim() || mod.file;
-  return {
+  const slug = mod.file.replace(/\.html$/i, "");
+  const manifestFileName = `manifest-${slug}.webmanifest`;
+
+  const manifestObj = {
     name: cleanName,
     short_name: cleanName.slice(0, 12),
     start_url: mod.file,
@@ -197,17 +210,43 @@ function buildModuleManifest(mod) {
     description: "Vaša offline platforma AI",
     icons: BASE_ICONS
   };
+
+  const jsonText = JSON.stringify(manifestObj, null, 2);
+  const linkSnippet = `<link rel="manifest" href="${manifestFileName}">`;
+
+  activeManifestData = { fileName: manifestFileName, jsonText, linkSnippet, mod };
+
+  document.getElementById("panel-info").innerHTML =
+    `<strong>#${mod.num} ${cleanName}</strong> → Súbor: <code>${manifestFileName}</code> (<code>start_url: "${mod.file}"</code>)`;
+  document.getElementById("head-snippet").textContent = linkSnippet;
+  document.getElementById("manifest-preview").textContent = jsonText;
+  document.getElementById("launch-mod-btn").onclick = () => { location.href = mod.file; };
+  document.getElementById("output-panel").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function selectModule(mod) {
-  const manifestObj = buildModuleManifest(mod);
-  const encoded = encodeURIComponent(JSON.stringify(manifestObj));
-  document.getElementById("dynamic-manifest").href = `data:application/json;charset=utf-8,${encoded}`;
-  document.title = `${manifestObj.name} – ErikAI OS`;
-  document.getElementById("banner-title").textContent = `#${mod.num} ${manifestObj.name} (start_url: "${mod.file}")`;
-  document.getElementById("launch-mod-btn").onclick = () => { location.href = mod.file; };
-  document.getElementById("install-banner").style.display = "block";
-}
+document.getElementById("download-manifest-btn").addEventListener("click", () => {
+  if (!activeManifestData) return;
+  const blob = new Blob([activeManifestData.jsonText], { type: "application/manifest+json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = activeManifestData.fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("copy-link-btn").addEventListener("click", async () => {
+  if (!activeManifestData) return;
+  try {
+    await navigator.clipboard.writeText(activeManifestData.linkSnippet);
+    alert("Skopírované: " + activeManifestData.linkSnippet);
+  } catch {
+    alert(activeManifestData.linkSnippet);
+  }
+});
 
 const grid = document.getElementById("grid");
 const search = document.getElementById("search");
@@ -221,12 +260,12 @@ function render(list) {
     div.className = "item";
     div.innerHTML = `
       <div>
-        <div class="num">#${mod.num} • start_url: ${mod.file}</div>
+        <div class="num">#${mod.num} • ${mod.file}</div>
         <div class="title">${mod.label}</div>
         <div class="file">${mod.file}</div>
       </div>
       <div class="actions">
-        <button class="btn-pwa" onclick='selectModule(${JSON.stringify(mod)})'>Vytvoriť PWA</button>
+        <button class="btn-pwa" onclick='createModulePwa(${JSON.stringify(mod)})'>Vytvoriť PWA</button>
         <button class="btn-open" onclick="location.href='${mod.file}'">Otvoriť</button>
       </div>
     `;
@@ -242,22 +281,6 @@ search.addEventListener("input", () => {
     m.label.toLowerCase().includes(q)
   );
   render(filtered);
-});
-
-let deferredPrompt;
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-});
-
-document.getElementById("install-btn").addEventListener("click", async () => {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-  } else {
-    alert("Ak sa neotvorilo okno inštalácie, klikni v prehliadači na menu (⋮) → Pridať na plochu / Nainštalovať aplikáciu.");
-  }
 });
 
 if ("serviceWorker" in navigator) {
