@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ErikAI – Univerzálny Učebný & Skúškový Tréner (Režimy A–E)</title>
   <meta name="theme-color" content="#00cc66">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -15,7 +17,7 @@
       padding: 18px;
       line-height: 1.5;
     }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
     .header {
       background: linear-gradient(135deg, #0b1c14 0%, #10291d 100%);
       border: 2px solid #00cc66;
@@ -94,6 +96,11 @@
       cursor: pointer;
     }
     .btn-primary:hover { filter: brightness(1.08); }
+    .info-bar {
+      margin-top: 10px;
+      font-size: 0.85em;
+      color: #7ee8b2;
+    }
 
     .modes {
       display: grid;
@@ -151,7 +158,6 @@
     .opt-btn.correct { background: #0d4728; border-color: #00e676; color: #ffffff; }
     .opt-btn.wrong { background: #4a151b; border-color: #ff5252; color: #ffd6d6; }
 
-    /* Pexeso */
     .pexeso-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -185,7 +191,6 @@
       cursor: default;
     }
 
-    /* Karticky / Ucenie */
     .flashcard {
       background: #070e0b;
       border: 2px solid #00cc66;
@@ -224,24 +229,22 @@
   <div class="header">
     <div class="badge">ERIKAI UNIVERSE • UNIVERZÁLNY UČEBNÝ SYSTÉM</div>
     <h1>Skúškový test, Krúžkovacie, Pexeso & Krokovanie (A–E)</h1>
-    <p class="sub">Vlož ľubovoľný text z poznámok, Wordu, prezentácie alebo PDF – systém z neho automaticky vytvorí testy a hry na učenie.</p>
+    <p class="sub">Funguje na akomkoľvek texte – od krátkych poznámok a odrážok až po dlhé texty, .txt, .md, .csv, .html, .docx a .pptx.</p>
   </div>
 
   <div class="input-box">
-    <textarea id="sourceText" placeholder="Sem vlož text na učenie...
-Tip: Najlepšie fungujú vety alebo riadky typu:
-Pojem - vysvetlenie
-Alebo bežný súvislý text z učebnice, prezentácie či poznámok."></textarea>
+    <textarea id="sourceText" placeholder="Vlož sem hocijaký text – krátke poznámky, odrážky, pojmy alebo celý text..."></textarea>
     <div class="controls">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <label class="file-label">
-          📂 Nahrať textový súbor (.txt, .md, .csv)
-          <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.html">
+          📂 Nahrať súbor (.txt, .md, .csv, .html, .docx, .pptx)
+          <input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.html,.docx,.pptx">
         </label>
         <button class="btn-secondary" onclick="loadDemoText()">✨ Vložiť ukážkový text</button>
       </div>
       <button class="btn-primary" onclick="processMaterial()">⚡ Vytvoriť učenie a testy</button>
     </div>
+    <div class="info-bar" id="infoBar">Pripravené. Aj pri krátkych poznámkach sa automaticky doplnia cvičné položky.</div>
   </div>
 
   <div class="modes">
@@ -253,7 +256,7 @@ Alebo bežný súvislý text z učebnice, prezentácie či poznámok."></textare
   </div>
 
   <div class="stage" id="stage">
-    <p style="color:#8fb39f;">Vlož text hore a klikni na <b>Vytvoriť učenie a testy</b>.</p>
+    <p style="color:#8fb39f;">Vlož text alebo nahraj súbor a klikni na <b>Vytvoriť učenie a testy</b>.</p>
   </div>
 </div>
 
@@ -263,44 +266,77 @@ let currentMode = 'A';
 let cardIndex = 0;
 let cardFlipped = false;
 
-document.getElementById('fileInput').addEventListener('change', e => {
+document.getElementById('fileInput').addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const raw = ev.target.result || '';
-    const cleaned = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    document.getElementById('sourceText').value = cleaned;
-    processMaterial();
-  };
-  reader.readAsText(file, 'UTF-8');
+  const name = file.name.toLowerCase();
+  const infoBar = document.getElementById('infoBar');
+
+  try {
+    if (name.endsWith('.docx') && window.mammoth) {
+      const buf = await file.arrayBuffer();
+      const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+      document.getElementById('sourceText').value = (res.value || '').trim();
+      infoBar.textContent = `Načítaný Word súbor: ${file.name}`;
+      processMaterial();
+      return;
+    }
+
+    if (name.endsWith('.pptx') && window.JSZip) {
+      const buf = await file.arrayBuffer();
+      const zip = await window.JSZip.loadAsync(buf);
+      const slideFiles = Object.keys(zip.files)
+        .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+        .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+
+      let slideTexts = [];
+      for (const sf of slideFiles) {
+        const xml = await zip.files[sf].async('string');
+        const matches = [...xml.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g)].map(m => m[1].trim()).filter(Boolean);
+        if (matches.length) slideTexts.push(matches.join(' '));
+      }
+      document.getElementById('sourceText').value = slideTexts.join('\n').trim();
+      infoBar.textContent = `Načítaná PowerPoint prezentácia: ${file.name} (${slideFiles.length} snímok)`;
+      processMaterial();
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const raw = ev.target.result || '';
+      const cleaned = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      document.getElementById('sourceText').value = cleaned;
+      infoBar.textContent = `Načítaný súbor: ${file.name}`;
+      processMaterial();
+    };
+    reader.readAsText(file, 'UTF-8');
+  } catch (err) {
+    infoBar.textContent = `Súbor sa nepodarilo rozbaliť (${err.message}). Skopíruj text priamo do poľa.`;
+  }
 });
 
 function loadDemoText() {
   document.getElementById('sourceText').value =
-`CPU - Centrálna procesorová jednotka, ktorá vykonáva inštrukcie programov.
-RAM - Operačná pamäť slúžiaca na dočasné uloženie spustených dát a aplikácií.
-SSD - Rýchle polovodičové úložisko bez pohyblivých mechanických častí.
-HTML - Značkovací jazyk používaný na tvorbu štruktúry webových stránok.
-CSS - Kaskádové štýly určujúce vzhľad, farby a rozloženie prvkov na webe.
-JavaScript - Programovací jazyk, ktorý zabezpečuje interaktivitu a logiku v prehliadači.
-HTTP - Protokol určený na prenos webových dokumentov medzi serverom a klientom.
-Algoritmus - Presný postup krokov vedúci k vyriešeniu danej úlohy.`;
+`Fotosyntéza - premena svetelnej energie na chemickú v rastlinách
+Mitochondria - energetické centrum bunky
+24 hodín - dĺžka jedného dňa
+Bratislava - hlavné mesto Slovenska
+Osmóza - prechod rozpúšťadla cez polopriepustnú membránu`;
   processMaterial();
 }
 
 function parseTextToKnowledge(text) {
-  const lines = text
-    .split(/\n+/)
-    .map(l => l.trim())
-    .filter(l => l.length > 8);
+  const rawLines = text
+    .split(/\r?\n+/)
+    .map(l => l.replace(/^[\s•\-*▪▸►\d.)]+/, '').trim())
+    .filter(Boolean);
 
   const items = [];
 
-  lines.forEach(line => {
-    // 1. Ak je riadok vo formáte "Pojem - definícia" alebo "Pojem : definícia"
-    const sepMatch = line.match(/^([^:\-–]{2,55})\s*[:\-–]\s*(.{6,})$/);
-    if (sepMatch) {
+  rawLines.forEach(line => {
+    // 1. Ak obsahuje oddelovač "Pojem - význam" / "Pojem : význam" / "Pojem = význam"
+    const sepMatch = line.match(/^([^:=\-–]{1,65})\s*[:=\-–]\s*(.+)$/);
+    if (sepMatch && sepMatch[1].trim() && sepMatch[2].trim()) {
       items.push({
         term: sepMatch[1].trim(),
         def: sepMatch[2].trim(),
@@ -309,42 +345,77 @@ function parseTextToKnowledge(text) {
       return;
     }
 
-    // 2. Rozdelenie na vety a vytvorenie kľúčového slova na doplnenie
-    const sentences = line.split(/(?<=[.!?])\s+/).filter(s => s.length > 15);
-    sentences.forEach(sentence => {
-      const words = sentence.split(/\s+/);
-      const candidates = words
-        .map(w => w.replace(/[.,!?;:()"„“]/g, ''))
-        .filter(w => w.length >= 5);
+    // 2. Rozdelenie dlhšieho riadku na vety alebo klauzuly
+    const parts = line
+      .split(/(?<=[.!?])\s+|;\s+/)
+      .map(p => p.trim())
+      .filter(Boolean);
 
-      if (candidates.length > 0) {
-        const keyword = candidates.sort((a, b) => b.length - a.length)[0];
-        const masked = sentence.replace(keyword, '________');
+    const units = parts.length ? parts : [line];
+
+    units.forEach(unit => {
+      const words = unit.split(/\s+/).filter(Boolean);
+      if (words.length === 1) {
+        const w = words[0];
         items.push({
-          term: keyword,
-          def: masked,
-          full: sentence
+          term: w,
+          def: `Poznámka / položka: ${w}`,
+          full: w
         });
+        return;
       }
+
+      // Vyberieme najvýraznejšie slovo (najdlhšie alebo s veľkým písmenom / číslom)
+      const scored = words.map((w, idx) => {
+        const clean = w.replace(/[.,!?;:()"„“'’\[\]{}]/g, '');
+        let score = clean.length;
+        if (idx > 0 && /^[A-ZÁČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ0-9]/.test(clean)) score += 6;
+        return { word: w, clean, score };
+      });
+
+      const best = scored.filter(s => s.clean.length >= 2).sort((a, b) => b.score - a.score)[0] || scored[0];
+      const keyword = best.clean || best.word;
+      const masked = unit.replace(best.word, '________');
+
+      items.push({
+        term: keyword,
+        def: masked,
+        full: unit
+      });
     });
   });
 
-  return items.slice(0, 30);
+  // Ak je položiek málo (napr. 1 krátka poznámka), doplníme pomocné položky zo slov v texte, aby testy vždy fungovali
+  const allTokens = [...new Set(
+    text
+      .split(/[\s,;:.!?()\[\]"'„“\-–/]+/)
+      .map(t => t.trim())
+      .filter(t => t.length >= 2)
+  )];
+
+  while (items.length < 4 && allTokens.length > 0) {
+    const token = allTokens[(items.length) % allTokens.length];
+    items.push({
+      term: token,
+      def: `Ktorý výraz sa nachádza v texte: "${text.slice(0, 90)}"?`,
+      full: `${token} (zo zadaného textu)`
+    });
+  }
+
+  return items.slice(0, 40);
 }
 
 function processMaterial() {
   const text = document.getElementById('sourceText').value.trim();
   if (!text) {
-    alert('Najprv vlož text alebo poznámky, z ktorých sa chceš učiť.');
+    alert('Najprv vlož text alebo nahraj súbor.');
     return;
   }
   parsedItems = parseTextToKnowledge(text);
-  if (parsedItems.length < 2) {
-    alert('Text je príliš krátky. Pridaj aspoň 2–3 vety alebo odrážky.');
-    return;
-  }
   cardIndex = 0;
   cardFlipped = false;
+  document.getElementById('infoBar').textContent =
+    `Spracované! Vytvorených ${parsedItems.length} učebných položiek pre režimy A–E.`;
   renderStage();
 }
 
@@ -366,16 +437,17 @@ function shuffle(arr) {
 }
 
 function buildOptions(correctTerm, allItems) {
-  const distractors = shuffle(
-    allItems.map(i => i.term).filter(t => t.toLowerCase() !== correctTerm.toLowerCase())
-  ).slice(0, 3);
+  const pool = allItems.map(i => i.term).filter(t => t && t.toLowerCase() !== correctTerm.toLowerCase());
+  const fallbackPool = ['Možnosť 1', 'Možnosť 2', 'Možnosť 3', 'Žiadne z uvedených'];
+  const combined = [...new Set([...pool, ...fallbackPool])];
+  const distractors = shuffle(combined).slice(0, 3);
   return shuffle([correctTerm, ...distractors]);
 }
 
 function renderStage() {
   const stage = document.getElementById('stage');
-  if (parsedItems.length < 2) {
-    stage.innerHTML = '<p style="color:#8fb39f;">Vlož text hore a klikni na <b>Vytvoriť učenie a testy</b>.</p>';
+  if (!parsedItems.length) {
+    stage.innerHTML = '<p style="color:#8fb39f;">Vlož text alebo nahraj súbor a klikni na <b>Vytvoriť učenie a testy</b>.</p>';
     return;
   }
 
@@ -386,9 +458,8 @@ function renderStage() {
   if (currentMode === 'E') renderStepMode(stage);
 }
 
-// REŽIM A: Skúškový test (vyhodnotí sa až na konci ako reálna skúška)
 function renderExamMode(stage) {
-  const questions = parsedItems.slice(0, 10).map((item, idx) => ({
+  const questions = parsedItems.slice(0, 12).map((item, idx) => ({
     idx,
     question: item.def,
     correct: item.term,
@@ -397,7 +468,7 @@ function renderExamMode(stage) {
   }));
 
   let html = `<h3>Režim A: Skúškový test (${questions.length} otázok)</h3>
-              <p style="color:#9ec4b0;font-size:0.9em;">Vyber odpovede ku všetkým otázkam a na konci klikni na <b>Vyhodnotiť skúšku</b>.</p>`;
+              <p style="color:#9ec4b0;font-size:0.9em;">Vyber odpovede a klikni na <b>Vyhodnotiť skúšku</b>.</p>`;
 
   questions.forEach((q, qi) => {
     html += `<div class="q-card" id="exam-q-${qi}">
@@ -442,22 +513,21 @@ function evaluateExam() {
     `<div class="score-banner">Výsledok skúšky: ${score} / ${qs.length} (${pct} %)</div>`;
 }
 
-// REŽIM B: Krúžkovacie (okamžitá spätná väzba po kliknutí)
 function renderCircleMode(stage) {
-  const questions = parsedItems.slice(0, 12).map(item => ({
+  const questions = parsedItems.slice(0, 15).map(item => ({
     question: item.def,
     correct: item.term,
     options: buildOptions(item.term, parsedItems)
   }));
 
   let html = `<h3>Režim B: Krúžkovacie (okamžitá kontrola)</h3>
-              <p style="color:#9ec4b0;font-size:0.9em;">Klikni na A, B, C alebo D – hneď uvidíš, či je odpoveď správna.</p>`;
+              <p style="color:#9ec4b0;font-size:0.9em;">Klikni na A, B, C alebo D – hneď vidíš výsledok.</p>`;
 
   questions.forEach((q, qi) => {
     html += `<div class="q-card" id="circ-q-${qi}">
       <div class="q-title">${qi + 1}. ${q.question}</div>
       ${q.options.map((opt, oi) => `
-        <button class="opt-btn" onclick="checkCircleOpt(${qi}, '${opt.replace(/'/g, "\\'")}', '${q.correct.replace(/'/g, "\\'")}', this)">
+        <button class="opt-btn" onclick="checkCircleOpt(${qi}, ${oi}, this)">
           ${String.fromCharCode(65 + oi)}) ${opt}
         </button>
       `).join('')}
@@ -465,34 +535,36 @@ function renderCircleMode(stage) {
   });
 
   stage.innerHTML = html;
+  window._circleQuestions = questions;
 }
 
-function checkCircleOpt(qi, chosen, correct, btn) {
+function checkCircleOpt(qi, oi, btn) {
+  const q = window._circleQuestions[qi];
+  const chosen = q.options[oi];
   const card = document.getElementById(`circ-q-${qi}`);
   card.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
-  if (chosen === correct) {
+  if (chosen === q.correct) {
     btn.classList.add('correct');
   } else {
     btn.classList.add('wrong');
-    card.querySelectorAll('.opt-btn').forEach(b => {
-      if (b.textContent.includes(correct)) b.classList.add('correct');
+    card.querySelectorAll('.opt-btn').forEach((b, idx) => {
+      if (q.options[idx] === q.correct) b.classList.add('correct');
     });
   }
 }
 
-// REŽIM C: Pexeso (párovanie pojem <-> vysvetlenie)
 function renderPexesoMode(stage) {
   const subset = parsedItems.slice(0, 6);
   const cards = [];
   subset.forEach((item, idx) => {
-    cards.push({ pairId: idx, text: item.term, type: 'Pojem' });
-    cards.push({ pairId: idx, text: item.def.slice(0, 85), type: 'Význam' });
+    cards.push({ pairId: idx, text: item.term });
+    cards.push({ pairId: idx, text: item.def.slice(0, 90) });
   });
   const deck = shuffle(cards);
 
   stage.innerHTML = `
     <h3>Režim C: Pexeso – spájaj dvojice (${subset.length} párov)</h3>
-    <p style="color:#9ec4b0;font-size:0.9em;">Otoč vždy 2 kartičky a nájdi pojem + jeho správny význam.</p>
+    <p style="color:#9ec4b0;font-size:0.9em;">Otoč 2 kartičky a nájdi zhodný pár.</p>
     <div class="pexeso-grid" id="pexeso-grid">
       ${deck.map((c, i) => `
         <div class="pex-card hidden-face" data-idx="${i}" onclick="flipPexeso(${i})">?</div>
@@ -541,7 +613,6 @@ function flipPexeso(idx) {
   }
 }
 
-// REŽIM D: Učiace kartičky (Flashcards)
 function renderFlashcardMode(stage) {
   const item = parsedItems[cardIndex % parsedItems.length];
   stage.innerHTML = `
@@ -566,10 +637,9 @@ function toggleCard() { cardFlipped = !cardFlipped; renderFlashcardMode(document
 function nextCard() { cardIndex = (cardIndex + 1) % parsedItems.length; cardFlipped = false; renderFlashcardMode(document.getElementById('stage')); }
 function prevCard() { cardIndex = (cardIndex - 1 + parsedItems.length) % parsedItems.length; cardFlipped = false; renderFlashcardMode(document.getElementById('stage')); }
 
-// REŽIM E: Krokovanie (postupné odkrývanie látky krok za krokom)
 function renderStepMode(stage) {
   let html = `<h3>Režim E: Krokovanie látky</h3>
-              <p style="color:#9ec4b0;font-size:0.9em;">Skús si najprv spomenúť na odpoveď a potom ťukni na rozmazaný text, aby sa odkryl.</p>`;
+              <p style="color:#9ec4b0;font-size:0.9em;">Ťukni na rozmazaný text pre odkrytie ďalšieho kroku.</p>`;
 
   parsedItems.forEach((item, i) => {
     html += `<div class="step-item">
