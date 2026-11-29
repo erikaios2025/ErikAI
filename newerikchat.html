@@ -155,16 +155,7 @@
   setInterval(aktualizujCas, 1000);  
   aktualizujCas();  
 
-  // Kontrola Referrer
-  const povoleneRef = ["erikai-demoa1.github.io", "erikaios.online"];
-  let pristupOk = false;
-  povoleneRef.forEach(ref => {
-    if (document.referrer.includes(ref)) pristupOk = true;
-  });
-  if (!pristupOk && window.location.hostname !== "localhost" && window.location.protocol !== "file:") {
-    alert("Prístup zakázaný: túto stránku nemožno otvoriť priamo.");
-    window.location.href = "https://erikaios.online/";
-  }
+  
 </script>
 
 <!-- TENTO SKRIPT PRIPOJÍ TVÔJ EXTERNÝ JS SÚBOR SO VŠETKÝMI ODPOVEDIAMI -->
